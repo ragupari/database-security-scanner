@@ -1,0 +1,35 @@
+from typing import Optional
+
+class DatabaseManagementSystem():
+    def __init__(self):
+        # self.databases : list[str] | None = None for multiple database scan
+        self.tables : list[str] | None = None
+        self.tables_attribute : dict | None = None
+
+        # Connection-related instance variable
+        self.connection = None
+
+    async def connect_with_password(self):
+        raise NotImplementedError
+
+    async def connect_with_keys(self):
+        raise NotImplementedError
+    
+    async def fetch_tables(self):
+        raise NotImplementedError
+    
+    async def fetch_tables_attributes(self):
+        raise NotImplementedError    
+    
+    async def get_tables(self):
+        raise NotImplementedError
+
+    async def get_table_attributes(self, tablename):
+        raise NotImplementedError
+
+    async def get_tables_attributes(self, tablename):
+        raise NotImplementedError
+    
+    async def select_table(self, tableName: str, limit: str):
+        raise NotImplementedError
+
