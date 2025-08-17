@@ -1,0 +1,64 @@
+# Interfaces
+from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
+from schemas.types import NotSecurePasswordField, PasswordFieldInfo
+
+
+class IHashedPasswordCheckStrategy:
+    async def isHashed(dbms : DatabaseManagementSystem, passwordFieldInfo : list[PasswordFieldInfo]) -> list[NotSecurePasswordField]:
+        raise NotImplementedError
+    
+class ISaltedPasswordCheckStrategy:
+    async def isSalted(dbms : DatabaseManagementSystem, passwordFieldInfo : list[PasswordFieldInfo]) -> bool:
+        raise NotImplementedError
+
+# 
+class PasswordCheckStrategy(IHashedPasswordCheckStrategy, ISaltedPasswordCheckStrategy):
+    async def isHashed(dbms : DatabaseManagementSystem, passwordFieldInfo : list[PasswordFieldInfo]) -> list[NotSecurePasswordField]:
+        raise NotImplementedError
+
+    async def isSalted(password) -> bool:
+        # Check if password has salt value stored with it.
+        pass
+
+
+# Concrete class
+class BrutePasswordCheckStrategy(PasswordCheckStrategy):
+    async def isHashed(dbms : DatabaseManagementSystem, passwordFieldInfo : list[PasswordFieldInfo]) -> list[NotSecurePasswordField]:
+        try:
+            notSecure : list[NotSecurePasswordField] = []
+            i = 0
+            for info in passwordFieldInfo:
+                data = await dbms.select_table(tableName=info.table, limit=5)
+                if len(data) > 0:
+                    if len(data[0].get(info.password_column)) > 50:
+                        continue
+                    else:
+                        notSecure.append(NotSecurePasswordField(table=info.table, password_column=info.password_column))
+            return notSecure
+        except Exception as e:
+            print(e)
+
+    async def isSalted(dbms : DatabaseManagementSystem, passwordFieldInfo : list[PasswordFieldInfo]) -> list[NotSecurePasswordField]:
+        return False
+
+
+class RegexPasswordCheckStrategy(PasswordCheckStrategy):
+    async def isHashed(dbms : DatabaseManagementSystem, passwordFieldInfo : list[PasswordFieldInfo]) -> list[NotSecurePasswordField]:
+        # Check if password matches known hash regex (bcrypt, sha256, etc.)
+        # what if you want to sample some data and check length of them
+        pass
+
+    async def isSalted(dbms : DatabaseManagementSystem, passwordFieldInfo : list[PasswordFieldInfo]) -> list[NotSecurePasswordField]:
+        # Check if password has salt value stored with it.
+        pass
+
+
+class AIPasswordCheckStrategy(PasswordCheckStrategy):
+    async def isHashed(dbms : DatabaseManagementSystem, passwordFieldInfo : list[PasswordFieldInfo]) -> list[NotSecurePasswordField]:
+        # Check if password matches known hash regex (bcrypt, sha256, etc.)
+        # what if you want to sample some data and check length of them
+        pass
+
+    async def isSalted(dbms : DatabaseManagementSystem, passwordFieldInfo : list[PasswordFieldInfo]) -> list[NotSecurePasswordField]:
+        # Check if password has salt value stored with it.
+        pass
