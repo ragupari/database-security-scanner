@@ -2,9 +2,32 @@ import json
 import asyncpg
 from fastapi import FastAPI, HTTPException
 
+from classes.BaseClasses.DatabaseChecker import DatabaseChecker
+from classes.ConcreteDBMSs.PostgresSQLDatabaseManagementSystem import (
+    PostgresSQLDatabaseManagementSystem,
+)
+from classes.Strategies.PasswordAttributeFindStrategy import (
+    BrutePasswordAttributeFindStrategy,
+)
+from classes.Strategies.PasswordCheckStrategy import BrutePasswordCheckStrategy
 import config
+
+# request models
+from schemas.requests import (
+    DBLoginEnumeateRequest,
+    DBScanRequest,
+    DBLoginRequest,
+    DBSelectTableRequest,
+)
+
+# Response models
+from schemas.responses import DBMetaData, EnumerateSuccessResponse, PasswordScanSuccessResponse
+
+from docs.responses import db_login_responses, db_password_scan_responses
+
+from schemas.types import NotSecurePasswordField
 from utils.sanitize import sanitize_identifier
-from schema import DBLoginEnumeateRequest, DBLoginRequest, DBSelectTableRequest
+
 
 # Create FastAPI instance
 app = FastAPI(
@@ -13,19 +36,24 @@ app = FastAPI(
     version="1.0.0",
 )
 
+
 # Sample GET endpoint
 @app.get("/")
 def read_root():
     return {"message": "Hello, FastAPI!"}
 
 
-@app.post("/db-login-enumerate")
+@app.post(
+    "/db-login-enumerate",
+    response_model=EnumerateSuccessResponse,
+    responses=db_login_responses,
+)
 async def db_login_enumerate(credentials: DBLoginEnumeateRequest):
     with open(config.CREDENTIALS_JSON_PATH) as f:
         creds = json.load(f)
 
-    usernames = creds['usernames']
-    passwords = creds['passwords']
+    usernames = creds["usernames"]
+    passwords = creds["passwords"]
 
     successes = []
 
@@ -47,6 +75,34 @@ async def db_login_enumerate(credentials: DBLoginEnumeateRequest):
         raise HTTPException(status_code=401, detail="No valid credentials found.")
 
     return {"status": "success", "valid_credentials": successes}
+
+
+@app.post("/db-scan-passwords", response_model=PasswordScanSuccessResponse, responses=db_password_scan_responses)
+async def db_passwords_scan(request: DBScanRequest):
+    try:
+        postgreSQLDBMS = PostgresSQLDatabaseManagementSystem()
+        await postgreSQLDBMS.connect_with_password(
+            user=request.user,
+            password=request.password,
+            host=request.host,
+            port=request.port,
+            database=request.database,
+        )
+        await postgreSQLDBMS.get_tables()
+        await postgreSQLDBMS.get_tables_attributes()
+
+        dbms_checker = DatabaseChecker(
+            dbms=postgreSQLDBMS,
+            findPasswordField=BrutePasswordAttributeFindStrategy,
+            passwordCheck=BrutePasswordCheckStrategy,
+        )
+        await dbms_checker.get_password_field()
+        isHashed : list[NotSecurePasswordField] = await dbms_checker.is_password_hashed()
+
+        return {"status": "success", "not_secure_password_columns": isHashed if isHashed else []}
+    
+    except Exception as e:
+        print(e)
 
 
 @app.post("/test-db-login")
@@ -74,20 +130,20 @@ async def db_select_table(body: DBSelectTableRequest):
     try:
         # Connect
         conn = await asyncpg.connect(body.db_url)
-        
+
         # Fetch from vulnerable table
         table = sanitize_identifier(body.table)
-        query = f'SELECT * FROM {table} LIMIT $1'
+        query = f"SELECT * FROM {table} LIMIT $1"
         rows = await conn.fetch(query, body.limit)
 
         # Convert asyncpg Record objects to dicts
         data = [dict(row) for row in rows]
 
         return {"status": "success", "data": data}
-    
+
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Connection failed: {str(e)}")
-    
+
     finally:
         if conn:
             await conn.close()
