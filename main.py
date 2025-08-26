@@ -77,8 +77,8 @@ async def db_login_enumerate(credentials: DBLoginEnumeateRequest):
     return {"status": "success", "valid_credentials": successes}
 
 
-@app.post("/db-scan-passwords", response_model=PasswordScanSuccessResponse, responses=db_password_scan_responses)
-async def db_passwords_scan(request: DBScanRequest):
+@app.post("/db-scan-password-field", response_model=PasswordScanSuccessResponse, responses=db_password_scan_responses)
+async def db_scan_password_field(request: DBScanRequest):
     try:
         postgreSQLDBMS = PostgresSQLDatabaseManagementSystem()
         await postgreSQLDBMS.connect_with_password(
