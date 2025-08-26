@@ -1,6 +1,8 @@
 # Interfaces
+import inspect
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
 from schemas.types import NotSecurePasswordField, PasswordFieldInfo
+from utils.hash_detector import detect_hash
 
 
 class IHashedPasswordCheckStrategy:
@@ -30,13 +32,17 @@ class BrutePasswordCheckStrategy(PasswordCheckStrategy):
             for info in passwordFieldInfo:
                 data = await dbms.select_table(tableName=info.table, limit=5)
                 if len(data) > 0:
-                    if len(data[0].get(info.password_column)) > 50:
-                        continue
+                    password = data[0].get(info.password_column)
+                    if password != None and len(password) > 0:
+                        reslut = detect_hash(password)
+                        notSecure.append(NotSecurePasswordField(table=info.table, password_column=info.password_column, detection_result=reslut))
                     else:
                         notSecure.append(NotSecurePasswordField(table=info.table, password_column=info.password_column))
             return notSecure
         except Exception as e:
-            print(e)
+            current_func = inspect.currentframe().f_code.co_name
+            trace = inspect.trace()
+            print(f"Error occured in {current_func}", e, trace, sep="\n")
 
     async def isSalted(dbms : DatabaseManagementSystem, passwordFieldInfo : list[PasswordFieldInfo]) -> list[NotSecurePasswordField]:
         return False
