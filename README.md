@@ -46,6 +46,13 @@ see .env.example file
 ### 5. Test it out
 Navigate to http://127.0.0.1:8000/docs
 
+## Running tests
+
+### Example
+```bash
+    python -m unittest tests/hash_detector_test.py
+```
+
 ## Additional Notes
 
 ### Start vulnerable Postgres Database
