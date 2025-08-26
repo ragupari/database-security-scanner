@@ -82,7 +82,7 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
             await self.fetch_tables_attributes()
             return self.tables_attribute
 
-    async def select_table(self, tableName: str, limit: str):
+    async def select_table(self, tableName: str, limit: str)-> list[dict]:
         if not self.connection:
             raise RuntimeError("Not connected to database")
         

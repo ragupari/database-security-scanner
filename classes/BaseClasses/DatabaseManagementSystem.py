@@ -30,6 +30,6 @@ class DatabaseManagementSystem():
     async def get_tables_attributes(self, tablename):
         raise NotImplementedError
     
-    async def select_table(self, tableName: str, limit: str):
+    async def select_table(self, tableName: str, limit: str) -> list[dict]:
         raise NotImplementedError
 
