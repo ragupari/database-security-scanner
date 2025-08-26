@@ -1,6 +1,7 @@
 import json
 import asyncpg
 from fastapi import FastAPI, HTTPException
+from routes.compliance import router as compliance_router
 
 from classes.BaseClasses.DatabaseChecker import DatabaseChecker
 from classes.ConcreteDBMSs.PostgresSQLDatabaseManagementSystem import (
@@ -42,6 +43,8 @@ app = FastAPI(
 def read_root():
     return {"message": "Hello, FastAPI!"}
 
+# mount routes
+app.include_router(compliance_router)
 
 @app.post(
     "/db-login-enumerate",

@@ -53,13 +53,35 @@ Navigate to http://127.0.0.1:8000/docs
     python -m unittest tests/hash_detector_test.py
 ```
 
+## API Endpoints Example
+### V1 endpoint request example
+```json
+{
+    "engine": "mysql",
+    "connection": {
+        "host": "localhost",
+        "port": 3306,
+        "user": "",
+        "password": "",
+        "database": ""
+    },
+    "checks": [
+        // Supported Checks
+        "D1_PII_DATA",
+        "V1_SUPPORTED_VERSION"
+    ],
+    "timeout_sec": 0
+}
+```
+
+For actual example see [APIExamples.md](./APIExamples.md)
+
 ## Additional Notes
 
 ### Start vulnerable Postgres Database
 ```bash
     pg_ctl -D <./path to postgres data directory>  start
 ```
-
 
 ### Database connection URL format
 ```bash
