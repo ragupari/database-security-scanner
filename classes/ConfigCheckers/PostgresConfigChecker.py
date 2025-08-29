@@ -1,12 +1,10 @@
-
-
 import re
 from typing import Optional
-from classes.BaseClasses import database_config_checker
-from classes.ConcreteDBMSs.postgresSQL_databaseManagement_system import PostgresSQLDatabaseManagementSystem
+from classes.BaseClasses.DatabaseConfigChecker import DatabaseConfigChecker
+from classes.ConcreteDBMSs.PostgresSQLDatabaseManagementSystem import PostgresSQLDatabaseManagementSystem
 
 
-class PostgresConfigChecker(PostgresSQLDatabaseManagementSystem):
+class PostgresConfigChecker(DatabaseConfigChecker):
     def __init__(self, dbms: PostgresSQLDatabaseManagementSystem):
         self.dbms = dbms
         # Rules for postgresql.conf
