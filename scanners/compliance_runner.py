@@ -1,6 +1,6 @@
 import time, uuid
 from typing import List, Dict, Any, Tuple
-from scans.base_test import BaseTest
+from classes.BaseClasses.base_test import BaseTest
 from schemas.requests import CheckResult
 from scans.scan_db_version import SupportedVersionTest
 from scans.scan_PII_data import PiiDataTest
@@ -9,16 +9,15 @@ from scans.scan_PII_data import PiiDataTest
 REGISTERED_TESTS : dict[str, BaseTest] = {
     "V1_SUPPORTED_VERSION": SupportedVersionTest(),
     "D1_PII_DATA": PiiDataTest()
-    # add more later: "J1_TLS": TlsRequiredTest(), ...
 }
 
 def run_checks(conn, requested_check_ids: List[str] | None) -> List[CheckResult]:
     checks = REGISTERED_TESTS
     if requested_check_ids:
         checks = {cid: REGISTERED_TESTS[cid] for cid in requested_check_ids if cid in REGISTERED_TESTS}
-
+        
     results: List[CheckResult] = []
-    context: Dict[str, Any] = {}  # shared context if needed later
+    context: Dict[str, Any] = {}
     for test in checks.values():
         try:
             results.append(test.run(conn, context))

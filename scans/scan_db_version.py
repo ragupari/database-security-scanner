@@ -1,9 +1,11 @@
 import re
 from datetime import date, timedelta
 from typing import Dict, Any
-from scans.base_test import BaseTest
+from classes.BaseClasses.base_test import BaseTest
 from schemas.requests import CheckResult
 from config import SUPPORT_MATRIX, EOL_WARN_DAYS
+
+
 
 def _detect_engine(version_comment: str) -> str:
     vc = (version_comment or "").lower()
