@@ -1,17 +1,23 @@
 import time, uuid
-from typing import List, Dict, Any, Tuple
-from classes.BaseClasses.base_test import BaseTest
+from typing import List, Dict, Any, Optional, Tuple
+from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
+from scans.ConfigFilesScan import ConfigFilesScan
+from classes.BaseClasses.BaseScan import BaseScan
+from scans.BrutePasswordFieldScan import BrutePasswordFieldScan
 from schemas.requests import CheckResult
-from scans.scan_db_version import SupportedVersionTest
-from scans.scan_PII_data import PiiDataTest
+from scans.DatabaseVersionScan import DatabaseVersionScan
+from scans.PiiDataScan import PiiDataScan
 
 # register tests here
-REGISTERED_TESTS : dict[str, BaseTest] = {
-    "V1_SUPPORTED_VERSION": SupportedVersionTest(),
-    "D1_PII_DATA": PiiDataTest()
+REGISTERED_TESTS : dict[str, BaseScan] = {
+    "V1_SUPPORTED_VERSION": DatabaseVersionScan(),
+    "D1_PII_DATA": PiiDataScan(),
+    "BRUTE_PASSWORD_FIELD_SCAN": BrutePasswordFieldScan(),
+    "CONFIG_FILES_SCAN": ConfigFilesScan()
+    # add more later: "J1_TLS": TlsRequiredTest(), ...
 }
 
-def run_checks(conn, requested_check_ids: List[str] | None) -> List[CheckResult]:
+async def run_checks(dbms : DatabaseManagementSystem , requested_check_ids: List[str] | None, args: Optional[Dict[str, Any]]) -> List[CheckResult]:
     checks = REGISTERED_TESTS
     if requested_check_ids:
         checks = {cid: REGISTERED_TESTS[cid] for cid in requested_check_ids if cid in REGISTERED_TESTS}
@@ -20,7 +26,7 @@ def run_checks(conn, requested_check_ids: List[str] | None) -> List[CheckResult]
     context: Dict[str, Any] = {}
     for test in checks.values():
         try:
-            results.append(test.run(conn, context))
+            results.append(await test.run(dbms, context, args))
         except Exception as e:
             results.append(CheckResult(
                 check_id=getattr(test, "check_id", "UNKNOWN"),
