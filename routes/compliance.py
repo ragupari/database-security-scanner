@@ -4,7 +4,7 @@ from services.db_connector import connect_mysql
 from scanners.compliance_runner import run_checks, summarize, create_scan_metadata
 from config import DEFAULT_CONNECT_TIMEOUT_SEC
 
-router = APIRouter(prefix="/v1", tags=["scans"])
+router = APIRouter(prefix="/v1", tags=["Compliance scans"])
 
 @router.post("/scans", response_model=ScanResponse)
 def run_scan(req: ScanRequest):
