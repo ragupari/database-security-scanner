@@ -14,12 +14,16 @@ class DBLoginEnumeateRequest(BaseModel):
     port: int = 5433  # postgres port
     database: str = "postgres"  # default database name
 class DBScanRequest(BaseModel):
-    dbms_name: str = "postgres" # e.g., "localhost" or IP address "192.168.1.5"
+    dbms_name: str = "postgres" # e.g. "postgres" "mysql"
     user: str = "vulnuser"
     password: str = "12345"
     host: str = "localhost" # e.g., "localhost" or IP address "192.168.1.5"
     port: int = 5433  # postgres port
     database: str = "vuln_db"  # database name
+
+class DBConfigScanRequest(BaseModel):
+    dbms_name: str = "postgres" # e.g.  "postgres" "mysql"
+    config_paths : Optional[List[str]] # e.g. <path_to_config>/pg_hba.conf
 
 
 class CheckResult(BaseModel):

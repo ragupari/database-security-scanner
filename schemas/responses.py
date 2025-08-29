@@ -13,6 +13,10 @@ class PasswordScanSuccessResponse(BaseModel):
     status: str
     not_secure_password_columns: list[NotSecurePasswordField]
 
+class ConfigScanSuccessResponse(BaseModel):
+    status: str
+    result: dict[str, bool]
+
 
 class ErrorResponse(BaseModel):
     detail: str
