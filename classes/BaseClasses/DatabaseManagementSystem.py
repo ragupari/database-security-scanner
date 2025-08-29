@@ -33,3 +33,11 @@ class DatabaseManagementSystem():
     async def select_table(self, tableName: str, limit: str) -> list[dict]:
         raise NotImplementedError
 
+    def find_config_paths(self, provided_paths: Optional[list[str]] = None) -> list[str]:
+        """Return the path to the configuration file (default if not provided)."""
+        raise NotImplementedError
+
+    def get_config_files(self) -> dict[str, str]:
+        """Return the raw config file contents as a string"""
+        raise NotImplementedError
+

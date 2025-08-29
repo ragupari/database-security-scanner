@@ -1,11 +1,12 @@
 import time, uuid
 from typing import List, Dict, Any, Tuple
+from scans.base_test import BaseTest
 from schemas.requests import CheckResult
-from scans.test_db_version import SupportedVersionTest
-from scans.test_PII_data import PiiDataTest
+from scans.scan_db_version import SupportedVersionTest
+from scans.scan_PII_data import PiiDataTest
 
 # register tests here
-REGISTERED_TESTS = {
+REGISTERED_TESTS : dict[str, BaseTest] = {
     "V1_SUPPORTED_VERSION": SupportedVersionTest(),
     "D1_PII_DATA": PiiDataTest()
     # add more later: "J1_TLS": TlsRequiredTest(), ...
