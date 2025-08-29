@@ -1,17 +1,17 @@
 from fastapi import FastAPI
-from classes.ConfigCheckers.PostgresConfigChecker import PostgresConfigChecker
+from classes.ConfigCheckers.postgres_config_checker import PostgresConfigChecker
 from routes.compliance import router as compliance_router
 from routes.testRoutes import router as test_router
-from routes.offensiveRoutes import router as offensive_router
+from routes.offensive_routes import router as offensive_router
 
-from classes.BaseClasses.DatabaseChecker import DatabaseChecker
-from classes.ConcreteDBMSs.PostgresSQLDatabaseManagementSystem import (
+from classes.BaseClasses.database_checker import DatabaseChecker
+from classes.ConcreteDBMSs.postgresSQL_databaseManagement_system import (
     PostgresSQLDatabaseManagementSystem,
 )
-from classes.Strategies.PasswordAttributeFindStrategy import (
+from classes.Strategies.password_attribute_find_strategy import (
     BrutePasswordAttributeFindStrategy,
 )
-from classes.Strategies.PasswordCheckStrategy import BrutePasswordCheckStrategy
+from classes.Strategies.password_check_strategy import BrutePasswordCheckStrategy
 
 # request models
 from schemas.requests import (

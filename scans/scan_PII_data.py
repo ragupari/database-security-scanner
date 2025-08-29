@@ -1,7 +1,7 @@
 import re
 import math
 from typing import Dict, Any, List, Tuple
-from scans.base_test import BaseTest
+from classes.BaseClasses.base_test import BaseTest
 from schemas.requests import CheckResult
 
 # --- Config knobs ---

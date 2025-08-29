@@ -12,5 +12,20 @@ services:
     volumes:
       - dbdata:/var/lib/mysql
       - ./init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+
+  postgres:
+    image: postgres:15
+    container_name: postgres-test
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: testdb
+      POSTGRES_USER: tester
+      POSTGRES_PASSWORD: testerpw
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-postgres.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+
 volumes:
   dbdata:
+  pgdata:
