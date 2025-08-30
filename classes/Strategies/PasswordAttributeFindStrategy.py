@@ -1,4 +1,4 @@
-from classes.BaseClasses.database_management_system import DatabaseManagementSystem
+from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
 from schemas.types import PasswordFieldInfo
 
 

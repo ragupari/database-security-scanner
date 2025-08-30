@@ -1,6 +1,6 @@
 # Interfaces
 import inspect
-from classes.BaseClasses.database_management_system import DatabaseManagementSystem
+from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
 from schemas.types import NotSecurePasswordField, PasswordFieldInfo
 from utils.hash_detector import detect_hash
 

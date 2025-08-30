@@ -1,13 +1,12 @@
 import os
 from typing import Optional
 import asyncpg
-from classes.BaseClasses.database_management_system import DatabaseManagementSystem
+from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
 
 
 class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
     async def connect_with_password(self, user: str, password: str, host: str, port: str, database: str):
         db_url = f"postgresql://{user}:{password}@{host}:{port}/{database}"
-        conn = None
         try:
             self.connection = await asyncpg.connect(db_url)
         except Exception as e:
@@ -17,6 +16,9 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
     def connect_with_keys(self):
         raise NotImplementedError
     
+    async def close_connection(self):
+        await self.connection.close()
+        self.connection = None
 
     async def fetch_tables(self):
         if not self.connection:
@@ -62,6 +64,10 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
         if not self.connection:
             raise RuntimeError("Not connected to database")
 
+        # ✅ cache check first
+        if self.tables_attribute and tablename in self.tables_attribute:
+            return self.tables_attribute[tablename]
+        
         query = """
             SELECT column_name, data_type
             FROM information_schema.columns
@@ -127,3 +133,17 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
                 config_files[path] = f.read()
         
         return config_files
+    
+    async def get_version_details(self) -> dict:
+        if not self.connection:
+            raise RuntimeError("Not connected to database")
+
+        query = "SHOW server_version;"
+
+        try:
+            version_full = await self.connection.fetchval(query)  # asyncpg fetch single value
+            return {"version": version_full, "version_comment": "postgres"}
+
+        except Exception as e:
+            print(f"❌ Error fetching Postgres version: {e}")
+            raise
