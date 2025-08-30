@@ -50,7 +50,7 @@ Navigate to http://127.0.0.1:8000/docs
 
 ### Example
 ```bash
-    python -m unittest tests/hash_detector_test.py
+    python -m unittest tests/TestHashDetector.py
 ```
 
 ## API Endpoints Example
