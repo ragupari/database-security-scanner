@@ -3,7 +3,11 @@ from datetime import date, timedelta
 from typing import Dict, Any, Optional
 from classes.BaseClasses.BaseScan import BaseScan
 from schemas.requests import CheckResult
-from config import SUPPORT_MATRIX, EOL_WARN_DAYS
+from config import EOL_WARN_DAYS
+from utils.EOL_fetcher import fetch_version_eol_data
+
+# fetch EOL data at module load time
+SUPPORT_MATRIX = fetch_version_eol_data()
 
 
 engines = ["mysql", "mariadb", "postgres", "sqlite"]
