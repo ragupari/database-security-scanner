@@ -1,4 +1,5 @@
 import os
+import re
 from typing import Optional
 import asyncpg
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
@@ -142,7 +143,13 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
 
         try:
             version_full = await self.connection.fetchval(query)  # asyncpg fetch single value
-            return {"version": version_full, "version_comment": "postgres"}
+            # Extract the version pattern (numbers with dot) at the start
+            match = re.match(r"(\d+\.\d+)", version_full)
+            if match:
+                version = match.group(1)
+            else:
+                version = None
+            return {"version": version, "version_comment": "postgres"}
 
         except Exception as e:
             print(f"❌ Error fetching Postgres version: {e}")
