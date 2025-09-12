@@ -15,11 +15,17 @@ ENVS = [
     "CONNECT_TIMEOUT_SEC",
     "QUERY_TIMEOUT_SEC",
     "LOG_LEVEL",
+    "TEST_SSH_HOST",
+    "TEST_SSH_USER",
+    "TEST_SSH_PASSWORD",
 ]
 
 for var in ENVS:
     if os.getenv(var) is None:
-        raise RuntimeError(f"Missing environment variable: {var}")
+        if not var.startswith("TEST"):
+            raise RuntimeError(f"Missing environment variable: {var}")
+        else:
+            print(f"test env {var} not found")
 
 # Typed envs (safe and IDE-friendly)
 CREDENTIALS_JSON_PATH: Final[str] = os.getenv("CREDENTIALS_JSON_PATH")
@@ -32,6 +38,10 @@ DEFAULT_CONNECT_TIMEOUT_SEC = int(os.getenv("CONNECT_TIMEOUT_SEC", "15"))
 DEFAULT_QUERY_TIMEOUT_SEC = int(os.getenv("QUERY_TIMEOUT_SEC", "15"))
 
 LOG_LEVEL: Final[str] = os.getenv("LOG_LEVEL")
+
+TEST_SSH_HOST: Final[str] = os.getenv("TEST_SSH_HOST")
+TEST_SSH_USER: Final[str] = os.getenv("TEST_SSH_USER")
+TEST_SSH_PASSWORD: Final[str] = os.getenv("TEST_SSH_PASSWORD")
 
 # === support matrix (EDIT with real vendor dates) ===
 SUPPORT_MATRIX = {
