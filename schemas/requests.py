@@ -11,15 +11,15 @@ class DBSelectTableRequest(BaseModel):
 
 class DBLoginEnumeateRequest(BaseModel):
     host: str = "localhost" # e.g., "localhost" or IP address "192.168.1.5"
-    port: int = 5433  # postgres port
-    database: str = "postgres"  # default database name
+    port: int = 3306  # postgres port
+    database: str = "mysql"  # default database name
 class DBScanRequest(BaseModel):
-    dbms_name: str = "postgres" # e.g., "localhost" or IP address "192.168.1.5"
-    user: str = "vulnuser"
-    password: str = "12345"
+    dbms_name: str = "mysql" # e.g., "localhost" or IP address "192.168.1.5"
+    user: str = "root"
+    password: str = "V@run004"
     host: str = "localhost" # e.g., "localhost" or IP address "192.168.1.5"
-    port: int = 5433  # postgres port
-    database: str = "vuln_db"  # database name
+    port: int = 3306  # postgres port
+    database: str = "company_db"  # database name
 
 
 class CheckResult(BaseModel):
@@ -51,3 +51,4 @@ class ScanRequest(BaseModel):
     connection: ConnectionIn
     checks: Optional[List[str]] = None
     timeout_sec: Optional[int] = None
+
