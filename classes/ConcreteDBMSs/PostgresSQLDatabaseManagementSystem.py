@@ -1,3 +1,6 @@
+import os
+import re
+from typing import Optional
 import asyncpg
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
 
@@ -5,7 +8,6 @@ from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSyste
 class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
     async def connect_with_password(self, user: str, password: str, host: str, port: str, database: str):
         db_url = f"postgresql://{user}:{password}@{host}:{port}/{database}"
-        conn = None
         try:
             self.connection = await asyncpg.connect(db_url)
         except Exception as e:
@@ -15,6 +17,9 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
     def connect_with_keys(self):
         raise NotImplementedError
     
+    async def close_connection(self):
+        await self.connection.close()
+        self.connection = None
 
     async def fetch_tables(self):
         if not self.connection:
@@ -60,6 +65,10 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
         if not self.connection:
             raise RuntimeError("Not connected to database")
 
+        # ✅ cache check first
+        if self.tables_attribute and tablename in self.tables_attribute:
+            return self.tables_attribute[tablename]
+        
         query = """
             SELECT column_name, data_type
             FROM information_schema.columns
@@ -93,3 +102,55 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
         data = [dict(row) for row in rows]
 
         return data
+
+    def find_config_paths(self, provided_paths: Optional[list[str]] = None) -> list[str]:
+        available_paths = []
+        if provided_paths:
+            for provided_path in provided_paths:
+                if os.path.exists(provided_path):
+                    available_paths.append(provided_path)
+
+        # Try common defaults
+        common_paths = [
+            "/etc/postgresql/15/main/postgresql.conf",
+            "/etc/postgresql/14/main/postgresql.conf",
+            "/var/lib/pgsql/data/postgresql.conf"
+        ]
+
+        for path in common_paths:
+            if os.path.exists(path):
+                available_paths.append(path)
+        
+        if len(available_paths) > 0:
+            return available_paths
+        
+        raise FileNotFoundError("PostgreSQL config not found.")
+    
+    def get_config_files(self, provided_paths: Optional[list[str]] = None) -> dict[str, str]:
+        paths = self.find_config_paths(provided_paths)
+        config_files = {}
+        for path in paths:
+            with open(path, "r") as f:
+                config_files[path] = f.read()
+        
+        return config_files
+    
+    async def get_version_details(self) -> dict:
+        if not self.connection:
+            raise RuntimeError("Not connected to database")
+
+        query = "SHOW server_version;"
+
+        try:
+            version_full = await self.connection.fetchval(query)  # asyncpg fetch single value
+            # Extract the version pattern (numbers with dot) at the start
+            match = re.match(r"(\d+\.\d+)", version_full)
+            if match:
+                version = match.group(1)
+            else:
+                version = None
+            return {"version": version, "version_comment": "postgres"}
+
+        except Exception as e:
+            print(f"❌ Error fetching Postgres version: {e}")
+            raise

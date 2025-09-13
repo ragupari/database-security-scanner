@@ -15,6 +15,9 @@ class DatabaseManagementSystem():
     async def connect_with_keys(self):
         raise NotImplementedError
     
+    async def close_connection(self):
+        raise NotImplementedError
+    
     async def fetch_tables(self):
         raise NotImplementedError
     
@@ -31,5 +34,17 @@ class DatabaseManagementSystem():
         raise NotImplementedError
     
     async def select_table(self, tableName: str, limit: str) -> list[dict]:
+        raise NotImplementedError
+
+    def find_config_paths(self, provided_paths: Optional[list[str]] = None) -> list[str]:
+        """Return the path to the configuration file (default if not provided)."""
+        raise NotImplementedError
+
+    def get_config_files(self) -> dict[str, str]:
+        """Return the raw config file contents as a string"""
+        raise NotImplementedError
+    
+    async def get_version_details(self) -> dict:
+        """Return the version, version comments as dict"""
         raise NotImplementedError
 

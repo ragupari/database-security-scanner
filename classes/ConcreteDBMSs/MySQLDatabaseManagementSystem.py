@@ -1,34 +1,176 @@
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
-
+import pymysql
+import asyncio
 
 class MySQLDatabaseManagementSystem(DatabaseManagementSystem):
     async def connect_with_password(self, user: str, password: str, host: str, port: str, database: str):
-        conn = None
         try:
-            raise NotImplementedError
+            self.connection = await asyncio.to_thread(
+                pymysql.connect,
+                host=host,
+                user=user,
+                password=password,
+                database=database,
+                port=port,
+                cursorclass=pymysql.cursors.DictCursor  # returns rows as dicts
+            )
         except Exception as e:
             print(e)
-
-    async def connect_with_password(self):
-        raise NotImplementedError
 
     async def connect_with_keys(self):
         raise NotImplementedError
     
+    async def close_connection(self):
+        if self.connection:
+            try:
+                await asyncio.to_thread(self.connection.close)
+                self.connection = None
+                print("✅ MySQL connection closed")
+            except Exception as e:
+                print(f"❌ Error closing MySQL connection: {e}")
+    
     async def fetch_tables(self):
-        raise NotImplementedError
+        if not self.connection:
+            raise RuntimeError("Not connected to database")
+
+        query = """
+            SELECT table_name
+            FROM information_schema.tables
+            WHERE table_schema = %s
+        """
+        try:
+            # Run query in a thread pool since PyMySQL is sync
+            def _fetch():
+                with self.connection.cursor() as cursor:
+                    cursor.execute(query, (self.connection.db.decode(),))  # .db is bytes in pymysql
+                    return cursor.fetchall()
+
+            rows = await asyncio.to_thread(_fetch)
+            # pymysql DictCursor returns dicts like {"table_name": "users"}
+            self.tables = [row["TABLE_NAME"] for row in rows]
+
+        except Exception as e:
+            print(f"❌ Error fetching tables: {e}")
+            raise
     
     async def fetch_tables_attributes(self):
-        raise NotImplementedError    
+        if not self.connection:
+            raise RuntimeError("Not connected to database")
+
+        query = """
+            SELECT column_name, data_type
+            FROM information_schema.columns
+            WHERE table_schema = %s AND table_name = %s
+        """
+
+        try:
+            if self.tables_attribute is None:
+                self.tables_attribute = {}
+
+            db_name = self.connection.db.decode()  # pymysql stores db as bytes
+
+            for table in self.tables:
+                def _fetch():
+                    with self.connection.cursor() as cursor:
+                        cursor.execute(query, (db_name, table))
+                        return cursor.fetchall()
+
+                rows = await asyncio.to_thread(_fetch)
+
+                attributes = [(row["COLUMN_NAME"], row["DATA_TYPE"]) for row in rows]
+                self.tables_attribute[table] = attributes
+
+
+        except Exception as e:
+            print(f"❌ Error fetching table attributes: {e}")
+            raise   
     
     async def get_tables(self):
-        raise NotImplementedError
+        if self.tables != None:
+            return self.tables
+        else:
+            await self.fetch_tables()
+            return self.tables
 
-    async def get_table_attributes(self, tablename):
-        raise NotImplementedError
+    async def get_table_attributes(self, tablename: str):
+        if not self.connection:
+            raise RuntimeError("Not connected to database")
 
-    async def get_tables_attributes(self, tablename):
-        raise NotImplementedError
+        # ✅ cache check first
+        if self.tables_attribute and tablename in self.tables_attribute:
+            return self.tables_attribute[tablename]
+
+        query = """
+            SELECT column_name, data_type
+            FROM information_schema.columns
+            WHERE table_schema = %s AND table_name = %s
+        """
+
+        try:
+            db_name = self.connection.db.decode()  # pymysql stores db as bytes
+
+            def _fetch():
+                with self.connection.cursor() as cursor:
+                    cursor.execute(query, (db_name, tablename))
+                    return cursor.fetchall()
+
+            rows = await asyncio.to_thread(_fetch)
+
+            attributes = [(row["COLUMN_NAME"], row["DATA_TYPE"]) for row in rows]
+
+            if self.tables_attribute is None:
+                self.tables_attribute = {}
+
+            # ✅ cache result for reuse
+            self.tables_attribute[tablename] = attributes
+
+            return attributes
+
+        except Exception as e:
+            print(f"❌ Error fetching attributes for {tablename}: {e}")
+            raise
+
+    async def get_tables_attributes(self):
+        if self.tables_attribute != None:
+            return self.tables_attribute
+        else:
+            await self.fetch_tables_attributes()
+            return self.tables_attribute
     
-    async def select_table(self, tableName: str, limit: str) -> list[dict]:
-        raise NotImplementedError
+    async def select_table(self, tableName: str, limit: int) -> list[dict]:
+        if not self.connection:
+            raise RuntimeError("Not connected to database")
+
+        query = f"SELECT * FROM `{tableName}` LIMIT %s"
+
+        try:
+            def _fetch():
+                with self.connection.cursor() as cursor:
+                    cursor.execute(query, (limit,))
+                    return cursor.fetchall()  # already list[dict] because of DictCursor
+
+            rows = await asyncio.to_thread(_fetch)
+
+            return rows
+
+        except Exception as e:
+            print(f"❌ Error selecting from {tableName}: {e}")
+            raise
+
+    async def get_version_details(self) -> dict:
+        if not self.connection:
+            raise RuntimeError("Not connected to database")
+
+        query = "SELECT @@version AS version, @@version_comment AS version_comment;"
+
+        def _fetch():
+            with self.connection.cursor() as cursor:
+                cursor.execute(query)
+                return cursor.fetchone()  # returns a tuple (v, vc)
+
+        try:
+            return await asyncio.to_thread(_fetch)
+
+        except Exception as e:
+            print(f"❌ Error fetching MySQL version: {e}")
+            raise

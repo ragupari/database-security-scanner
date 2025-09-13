@@ -1,9 +1,10 @@
-import json
-import asyncpg
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
+from classes.ConfigCheckers.PostgresConfigChecker import PostgresConfigChecker
 from routes.compliance import router as compliance_router
+from routes.testRoutes import router as test_router
+from routes.offensive_routes import router as offensive_router
 
-from classes.BaseClasses.DatabaseChecker import DatabaseChecker
+from classes.BaseClasses.DatabasePasswordFieldChecker import DatabasePasswordFieldChecker
 from classes.ConcreteDBMSs.PostgresSQLDatabaseManagementSystem import (
     PostgresSQLDatabaseManagementSystem,
 )
@@ -11,24 +12,19 @@ from classes.Strategies.PasswordAttributeFindStrategy import (
     BrutePasswordAttributeFindStrategy,
 )
 from classes.Strategies.PasswordCheckStrategy import BrutePasswordCheckStrategy
-import config
 
 # request models
 from schemas.requests import (
-    DBLoginEnumeateRequest,
-    DBScanRequest,
-    DBLoginRequest,
-    DBSelectTableRequest,
+    DBConfigScanRequest,
+    DBScanRequest
 )
 
 # Response models
-from schemas.responses import DBMetaData, EnumerateSuccessResponse, PasswordScanSuccessResponse
+from schemas.responses import ConfigScanSuccessResponse, PasswordScanSuccessResponse
 
-from docs.responses import db_login_responses, db_password_scan_responses
+from docs.responses import db_password_scan_responses, db_config_scan_responses
 
 from schemas.types import NotSecurePasswordField
-from utils.sanitize import sanitize_identifier
-
 
 # Create FastAPI instance
 app = FastAPI(
@@ -45,39 +41,8 @@ def read_root():
 
 # mount routes
 app.include_router(compliance_router)
-
-@app.post(
-    "/db-login-enumerate",
-    response_model=EnumerateSuccessResponse,
-    responses=db_login_responses,
-)
-async def db_login_enumerate(credentials: DBLoginEnumeateRequest):
-    with open(config.CREDENTIALS_JSON_PATH) as f:
-        creds = json.load(f)
-
-    usernames = creds["usernames"]
-    passwords = creds["passwords"]
-
-    successes = []
-
-    for user in usernames:
-        for pwd in passwords:
-            db_url = f"postgresql://{user}:{pwd}@{credentials.host}:{credentials.port}/{credentials.database}"
-            conn = None
-            try:
-                conn = await asyncpg.connect(db_url)
-                successes.append({"username": user, "password": pwd})
-            except Exception:
-                # Failed login, just continue
-                pass
-            finally:
-                if conn:
-                    await conn.close()
-
-    if not successes:
-        raise HTTPException(status_code=401, detail="No valid credentials found.")
-
-    return {"status": "success", "valid_credentials": successes}
+app.include_router(offensive_router)
+app.include_router(test_router)
 
 
 @app.post("/db-scan-password-field", response_model=PasswordScanSuccessResponse, responses=db_password_scan_responses)
@@ -94,7 +59,7 @@ async def db_scan_password_field(request: DBScanRequest):
         await postgreSQLDBMS.get_tables()
         await postgreSQLDBMS.get_tables_attributes()
 
-        dbms_checker = DatabaseChecker(
+        dbms_checker = DatabasePasswordFieldChecker(
             dbms=postgreSQLDBMS,
             findPasswordField=BrutePasswordAttributeFindStrategy,
             passwordCheck=BrutePasswordCheckStrategy,
@@ -108,45 +73,17 @@ async def db_scan_password_field(request: DBScanRequest):
         print(e)
 
 
-@app.post("/test-db-login")
-async def test_db_login(credentials: DBLoginRequest):
-    """
-    Try connecting to the database using the provided credentials.
-    Returns success or failure.
-    """
+@app.post("/db-scan-config-files", response_model=ConfigScanSuccessResponse, responses=db_config_scan_responses)
+async def db_scan_config_files(request: DBConfigScanRequest):
     try:
-        conn = await asyncpg.connect(credentials.db_url)
-        return {"status": "success", "message": "Connected successfully"}
+        postgreSQLDBMS = PostgresSQLDatabaseManagementSystem()
+
+        dbms_checker = PostgresConfigChecker(
+            dbms=postgreSQLDBMS,
+        )
+        result = dbms_checker.check_config(provided_paths=request.config_paths)
+        return {"status": "success", "result": result if result else {"empty" : False}}
+    
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Connection failed: {str(e)}")
-    finally:
-        await conn.close()
-
-
-@app.post("/db-select-table")
-async def db_select_table(body: DBSelectTableRequest):
-    """
-    Try connecting to the database using the provided credentials.
-    Returns success or failure.
-    """
-    conn = None
-    try:
-        # Connect
-        conn = await asyncpg.connect(body.db_url)
-
-        # Fetch from vulnerable table
-        table = sanitize_identifier(body.table)
-        query = f"SELECT * FROM {table} LIMIT $1"
-        rows = await conn.fetch(query, body.limit)
-
-        # Convert asyncpg Record objects to dicts
-        data = [dict(row) for row in rows]
-
-        return {"status": "success", "data": data}
-
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Connection failed: {str(e)}")
-
-    finally:
-        if conn:
-            await conn.close()
+        print(e)
+        return {"status": "failed", "result": {"empty" : False}}

@@ -1,7 +1,7 @@
 import re
 import math
-from typing import Dict, Any, List, Tuple
-from scans.base_test import BaseTest
+from typing import Dict, Any, List, Optional, Tuple
+from classes.BaseClasses.BaseScan import BaseScan
 from schemas.requests import CheckResult
 
 # --- Config knobs ---
@@ -300,14 +300,14 @@ def _classify(signals: Dict[str, Any]) -> Tuple[int, str]:
     return score, "UNKNOWN"
 
 
-class PiiDataTest(BaseTest):
+class PiiDataScan(BaseScan):
     """
     Scans columns for sensitive PII and classifies storage as PLAINTEXT_PII vs TOKENIZED_OR_ENCRYPTED_LIKE.
     Works for MySQL and PostgreSQL.
     """
     check_id = "D1_PII_DATA"
 
-    def run(self, conn, context: Dict[str, Any]) -> CheckResult:
+    def run(self, conn, context: Dict[str, Any], args: Optional[Dict[str, Any]]) -> CheckResult:
         """
         context expects:
           - engine: "mysql" | "postgresql"
