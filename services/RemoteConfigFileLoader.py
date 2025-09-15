@@ -40,21 +40,26 @@ class RemoteConfigFileLoader:
 
     def load_file_content(self, file_path: str, password: str = None) -> str:
         """Read file content from remote host"""
-        if not password:
-            command = f"cat {file_path}"
-            stdin, stdout, stderr = self.client.exec_command(command)
-        else:
-            command = f"sudo cat {file_path}"
-            stdin, stdout, stderr = self.client.exec_command(command, get_pty=True)
-            stdin.write(password + "\n")
-            stdin.flush()
+        try:
+            if not password:
+                command = f'cat "{file_path}"'
+                stdin, stdout, stderr = self.client.exec_command(command)
+            else:
+                command = f'sudo cat "{file_path}"'
+                stdin, stdout, stderr = self.client.exec_command(command, get_pty=True)
+                stdin.write(password + "\n")
+                stdin.flush()
 
-        error = stderr.read().decode()
-        output = stdout.read().decode()
-        
-        if error:
-            return f"ERROR: {error.strip()}"
-        return output
+            error = stderr.read().decode()
+            output = stdout.read().decode()
+            
+            if error:
+                print(f"ERROR: {error.strip()}")
+                raise Exception("Error occured during load_file_content")
+            return output
+        except Exception as e:
+            raise Exception("Error occured during load_file_content")
+
 
 
 # Example usage
