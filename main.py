@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from classes.ConfigCheckers.PostgresConfigChecker import PostgresConfigChecker
 from routes.compliance import router as compliance_router
 from routes.testRoutes import router as test_router
+from routes.auditRoute import router as auditRoute_router
 from routes.offensive_routes import router as offensive_router
 
 from classes.BaseClasses.DatabasePasswordFieldChecker import DatabasePasswordFieldChecker
@@ -43,7 +44,7 @@ def read_root():
 app.include_router(compliance_router)
 app.include_router(offensive_router)
 app.include_router(test_router)
-
+app.include_router(auditRoute_router)
 
 @app.post("/db-scan-password-field", response_model=PasswordScanSuccessResponse, responses=db_password_scan_responses)
 async def db_scan_password_field(request: DBScanRequest):
