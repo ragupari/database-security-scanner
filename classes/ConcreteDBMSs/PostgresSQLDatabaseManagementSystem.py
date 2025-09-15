@@ -3,6 +3,7 @@ import re
 from typing import Optional
 import asyncpg
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
+from services.RemoteConfigFileLoader import RemoteConfigFileLoader
 
 
 class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
@@ -103,36 +104,30 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
 
         return data
 
-    def find_config_paths(self, provided_paths: Optional[list[str]] = None) -> list[str]:
-        available_paths = []
-        if provided_paths:
-            for provided_path in provided_paths:
-                if os.path.exists(provided_path):
-                    available_paths.append(provided_path)
-
-        # Try common defaults
-        common_paths = [
-            "/etc/postgresql/15/main/postgresql.conf",
-            "/etc/postgresql/14/main/postgresql.conf",
-            "/var/lib/pgsql/data/postgresql.conf"
-        ]
-
-        for path in common_paths:
-            if os.path.exists(path):
-                available_paths.append(path)
-        
-        if len(available_paths) > 0:
-            return available_paths
-        
-        raise FileNotFoundError("PostgreSQL config not found.")
+    def find_config_paths(self, host: str, username: str, password:str) -> list[str]:
+        finder = RemoteConfigFileLoader(host, username, password)
+        finder.connect()
+        keywords = ["postgresql.conf", "pg_hba.conf"]
+        file_paths = finder.find_config_files(keywords)
+        finder.disconnect()
+        if len(file_paths) > 0:
+            return file_paths
+        else:
+            raise FileNotFoundError("PostgreSQL config not found.")
     
-    def get_config_files(self, provided_paths: Optional[list[str]] = None) -> dict[str, str]:
-        paths = self.find_config_paths(provided_paths)
+    def get_config_files(self, host: str, username: str, password:str, provided_paths: Optional[list[str]] = None) -> dict[str, str]:
+        paths = provided_paths
+        if provided_paths == None:
+            paths = self.find_config_paths(host, username, password)
+
+        print(paths)
         config_files = {}
+        finder = RemoteConfigFileLoader(host, username, password)
+        finder.connect()
         for path in paths:
-            with open(path, "r") as f:
-                config_files[path] = f.read()
-        
+            content = finder.load_file_content(path, password=password)
+            config_files[path] = content
+        finder.disconnect()
         return config_files
     
     async def get_version_details(self) -> dict:
