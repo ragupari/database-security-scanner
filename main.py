@@ -4,6 +4,7 @@ import json
 from classes.ConfigCheckers.PostgresConfigChecker import PostgresConfigChecker
 from routes.compliance import router as compliance_router
 from routes.testRoutes import router as test_router
+from routes.auditRoute import router as auditRoute_router
 from routes.offensive_routes import router as offensive_router
 from routes.wsRoutes import router as ws_router
 from fastapi.middleware.cors import CORSMiddleware
@@ -72,6 +73,7 @@ def get_json_data():
 
 
 
+app.include_router(auditRoute_router)
 
 @app.post("/db-scan-password-field", response_model=PasswordScanSuccessResponse, responses=db_password_scan_responses)
 async def db_scan_password_field(request: DBScanRequest):
