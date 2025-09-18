@@ -9,8 +9,11 @@ class PostgresConfigChecker(DatabaseConfigChecker):
         self.dbms = dbms
         # Rules for postgresql.conf
         self.rules_postgresql_conf = {
-            "password_encryption": [("md5", "weak_password_encryption")],
+            "password_encryption": [("md5", "weak_password_encryption"), ("md4", "very_weak_password_encryption")],
             "ssl": [("off", "ssl_disabled")],
+            "ssl_prefer_server_ciphers": [
+                ("off", "weak_ssl_cipher_preference"),   # server should enforce stronger ciphers
+            ],
         }
 
         # Rules for pg_hba.conf
@@ -18,9 +21,9 @@ class PostgresConfigChecker(DatabaseConfigChecker):
             "method": [("trust", "hba_trust_authentication")],
         }
 
-    def check_config(self, provided_paths: Optional[list[str]] = None ) -> dict[str, bool]:
+    def check_config(self, host: str, username: str, password:str,provided_paths: Optional[list[str]] = None ) -> dict[str, bool]:
         findings: dict[str, bool] = {}
-        config_files = self.dbms.get_config_files(provided_paths=provided_paths)
+        config_files = self.dbms.get_config_files(host, username, password,provided_paths=provided_paths)
 
         for path, config in config_files.items():
             if path.endswith("postgresql.conf"):
@@ -31,11 +34,16 @@ class PostgresConfigChecker(DatabaseConfigChecker):
         return findings
 
     def _check_postgresql_conf(self, config: str, findings: dict[str, bool]):
-        lines = [
-            line.strip().lower()
-            for line in config.splitlines()
-            if line.strip() and not line.strip().startswith("#")
-        ]
+        lines = []
+        for raw_line in config.splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#"):
+                continue
+            # remove inline comments
+            if "#" in line:
+                line = line.split("#", 1)[0].strip()
+            lines.append(line.lower())
+
         for line in lines:
             if "=" not in line:
                 continue
@@ -44,6 +52,7 @@ class PostgresConfigChecker(DatabaseConfigChecker):
                 for bad_value, finding_key in self.rules_postgresql_conf[setting]:
                     if value == bad_value:
                         findings[finding_key] = True
+        return findings
 
     def _check_pg_hba_conf(self, config: str, findings: dict[str, bool]):
         lines = []
@@ -59,7 +68,6 @@ class PostgresConfigChecker(DatabaseConfigChecker):
             # Append as structured row (list of tokens)
             lines.append([p.lower() for p in parts])
 
-        print(lines)
         # Example check: iterate through parsed tokens
         for row in lines:
             if len(row) > 0:
