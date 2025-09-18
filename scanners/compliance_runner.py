@@ -34,6 +34,7 @@ async def run_checks_stream(dbms: DatabaseManagementSystem,
                 evidence={},
                 severity="high"
             )
+            await asyncio.sleep(1) #delay between tests
         # Filter only valid checks for running
         checks = {cid: REGISTERED_TESTS[cid] for cid in requested_check_ids if cid in REGISTERED_TESTS}
 
@@ -50,7 +51,7 @@ async def run_checks_stream(dbms: DatabaseManagementSystem,
                 severity="high"
             )
         yield result
-        #await asyncio.sleep(10)  for testing streaming
+        await asyncio.sleep(1) #delay between tests
 
 
 def summarize(results: List[CheckResult]) -> Dict[str, int]:
