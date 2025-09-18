@@ -7,8 +7,7 @@ from scans.BrutePasswordFieldScan import BrutePasswordFieldScan
 from schemas.requests import CheckResult
 from scans.DatabaseVersionScan import DatabaseVersionScan
 from scans.PiiDataScan import PiiDataScan
-
-
+import asyncio
 # register tests here
 REGISTERED_TESTS: dict[str, BaseScan] = {
     "V1_SUPPORTED_VERSION": DatabaseVersionScan(),
@@ -23,7 +22,20 @@ async def run_checks_stream(dbms: DatabaseManagementSystem,
                             requested_check_ids: Optional[List[str]],
                             args: Optional[Dict[str, Any]]) -> AsyncGenerator[CheckResult, None]:
     checks = REGISTERED_TESTS
+
     if requested_check_ids:
+        invalid_ids = [cid for cid in requested_check_ids if cid not in REGISTERED_TESTS]
+        # Yield an error CheckResult for each invalid check ID
+        for invalid_id in invalid_ids:
+            yield CheckResult(
+                check_id=invalid_id,
+                status="ERROR",
+                message=f"Invalid check ID: {invalid_id}",
+                evidence={},
+                severity="high"
+            )
+            await asyncio.sleep(1) #delay between tests
+        # Filter only valid checks for running
         checks = {cid: REGISTERED_TESTS[cid] for cid in requested_check_ids if cid in REGISTERED_TESTS}
 
     context: Dict[str, Any] = {}
@@ -39,15 +51,7 @@ async def run_checks_stream(dbms: DatabaseManagementSystem,
                 severity="high"
             )
         yield result
-
-# Keep original run_checks (optional, for HTTP use)
-async def run_checks(dbms: DatabaseManagementSystem,
-                     requested_check_ids: Optional[List[str]],
-                     args: Optional[Dict[str, Any]]) -> List[CheckResult]:
-    results = []
-    async for res in run_checks_stream(dbms, requested_check_ids, args):
-        results.append(res)
-    return results
+        await asyncio.sleep(1) #delay between tests
 
 
 def summarize(results: List[CheckResult]) -> Dict[str, int]:
