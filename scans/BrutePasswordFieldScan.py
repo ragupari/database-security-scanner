@@ -19,22 +19,31 @@ class BrutePasswordFieldScan(BaseScan):
             )
             await dbms_checker.get_password_field()
             passwordFields : list[NotSecurePasswordField] = await dbms_checker.is_password_hashed()
-            return CheckResult(
-                check_id=self.check_id,
-                status="PASS",
-                message=f"Scanning password fields complete",
-                evidence={"Password_Fields": passwordFields},
-                article_refs=["Art32"], # update act
-                severity="high", # update severity
-            )
-
+            if(len(passwordFields) > 0):
+                return CheckResult(
+                    check_id=self.check_id,
+                    status="FAIL",
+                    message=f"Found some not hashed password fields",
+                    evidence={"Password_Fields": passwordFields},
+                    article_refs=["Art. 35 GDPR Data protection impact assessment"], # update act
+                    severity="high", # update severity
+                )
+            else:
+                return CheckResult(
+                    check_id=self.check_id,
+                    status="PASS",
+                    message=f"Scanning password fields complete",
+                    evidence={"Password_Fields": passwordFields},
+                    article_refs=["Art. 35 GDPR Data protection impact assessment"], # update act
+                    severity="high", # update severity
+                )
         except Exception as e:
             return CheckResult(
                 check_id=self.check_id,
-                status="FAIL",
+                status="ERROR",
                 message=f"Error Occured while checking password columns",
                 evidence={"Password_Fields": ""},
-                article_refs=["Art32"],  # update act
+                article_refs=["Art. 35 GDPR Data protection impact assessment"],  # update act
                 severity="high", # update severity
             )
         

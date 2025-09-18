@@ -16,8 +16,8 @@ class ConfigFilesScan(BaseScan):
             if(not args or not remote):
                 return CheckResult(
                     check_id=self.check_id,
-                    status="FAIL",
-                    message=f"remote server not given",
+                    status="ERROR",
+                    message=f"remote server credentials not given",
                     severity="unknown"
                 )
 
@@ -32,13 +32,13 @@ class ConfigFilesScan(BaseScan):
                     status="PASS",
                     message=f"Scanned Config files",
                     evidence={"Configs": result},
-                    article_refs=["Art32"], # update act
+                    article_refs=["Art. 32(1) Security of processing"], # update act
                     severity="high", # update severity
                 )
             else:
                 return CheckResult(
                     check_id=self.check_id,
-                    status="FAIL",
+                    status="ERROR",
                     message=f"host, username or password not given",
                     severity="unknown"
                 )
@@ -48,7 +48,7 @@ class ConfigFilesScan(BaseScan):
             print(e)
             return CheckResult(
                 check_id=self.check_id,
-                status="FAIL",
+                status="ERROR",
                 message=f"Exception occured during scanning config files",
                 severity="unknown", # update severity
             )

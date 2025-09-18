@@ -35,9 +35,8 @@ class BrutePasswordCheckStrategy(PasswordCheckStrategy):
                     password = data[0].get(info.password_column)
                     if password != None and len(password) > 0:
                         reslut = detect_hash(password)
-                        notSecure.append(NotSecurePasswordField(table=info.table, password_column=info.password_column, detection_result=reslut))
-                    else:
-                        notSecure.append(NotSecurePasswordField(table=info.table, password_column=info.password_column))
+                        if reslut.type == "unknown":
+                            notSecure.append(NotSecurePasswordField(table=info.table, password_column=info.password_column, detection_result=reslut))
             return notSecure
         except Exception as e:
             current_func = inspect.currentframe().f_code.co_name
