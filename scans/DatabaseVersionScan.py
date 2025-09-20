@@ -52,7 +52,7 @@ class DatabaseVersionScan(BaseScan):
                 status="FAIL",
                 message="Unknown lifecycle: not in support matrix",
                 evidence={"engine": engine, "line": version, "version_string": version_string, "version_comment": version_comment},
-                article_refs=["Art32"],
+                article_refs=["Art. 25 GDPR Data protection by design and by default"],
                 severity="high"
             )
 
@@ -66,7 +66,7 @@ class DatabaseVersionScan(BaseScan):
                 status="FAIL",
                 message=f"EOL reached on {eol.isoformat()}",
                 evidence={"engine": engine, "line": version, "version_string": version_string, "version_comment": version_comment},
-                article_refs=["Art32"],
+                article_refs=["Art. 25 GDPR Data protection by design and by default"],
                 severity="high"
             )
         if eol <= today + timedelta(days=EOL_WARN_DAYS):
@@ -75,7 +75,7 @@ class DatabaseVersionScan(BaseScan):
                 status="WARN",
                 message=f"Within {EOL_WARN_DAYS} days of EOL ({eol.isoformat()})",
                 evidence={"engine": engine, "line": version, "version_string": version_string, "version_comment": version_comment},
-                article_refs=["Art32"],
+                article_refs=["Art. 25 GDPR Data protection by design and by default"],
                 severity="medium"
             )
         return CheckResult(
@@ -83,6 +83,6 @@ class DatabaseVersionScan(BaseScan):
             status="PASS",
             message=f"Supported until {eol.isoformat()}",
             evidence={"engine": engine, "line": version, "version_string": version_string, "version_comment": version_comment},
-            article_refs=["Art32"],
+            article_refs=["Art. 25 GDPR Data protection by design and by default"],
             severity="medium"
         )

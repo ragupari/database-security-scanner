@@ -26,7 +26,7 @@
     ]
   },
   {
-    "id": "C1_CONFIG_AUDIT",
+    "id": "CONFIG_FILES_SCAN",
     "name": "Configuration Audit",
     "details": "Review database configuration for security best practices",
     "icon": "Settings",
@@ -35,6 +35,18 @@
     "category_tags": [
       "configuration",
       "audit"
+    ]
+  },
+  {
+    "id": "BRUTE_PASSWORD_FIELD_SCAN",
+    "name": "Password Storage Review",
+    "details": "Analyze how passwords are stored",
+    "icon": "Lock",
+    "args": [],
+    "severity": "high",
+    "category_tags": [
+      "recommended",
+      "data-scan"
     ]
   },
   {
