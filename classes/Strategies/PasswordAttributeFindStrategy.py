@@ -9,27 +9,34 @@ class PasswordAttributeFindStrategy:
 
 class BrutePasswordAttributeFindStrategy(PasswordAttributeFindStrategy):
     async def get_password_attribute(dbms : DatabaseManagementSystem) -> list[PasswordFieldInfo]:
-        # common variations of password field names
-        CANDIDATE_PASSWORD_FIELDS = [
-            "password",
-            "passwd",
-            "pwd",
-            "user_pass",
-            "passcode",
-            "secret",
-            "hash",
-            "pass_hash",
-            "credential"
-        ]
+        try:
+            # common variations of password field names
+            CANDIDATE_PASSWORD_FIELDS = [
+                "password",
+                "passwd",
+                "pwd",
+                "user_pass",
+                "passcode",
+                "secret",
+                "hash",
+                "pass_hash",
+                "credential"
+            ]
 
-        tables_attributes = await dbms.get_tables_attributes()
-        tablesWithPassword = []
-        for table in tables_attributes:
-            attributes = tables_attributes.get(table)
-            for attribute in attributes:
-                if attribute[0].lower() in CANDIDATE_PASSWORD_FIELDS:
-                    tablesWithPassword.append(PasswordFieldInfo(table=table, password_column=attribute[0]))
-        return tablesWithPassword
+            tables_attributes = await dbms.get_tables_attributes()
+            tablesWithPassword = []
+            if tables_attributes and len(tables_attributes) >0:
+                for table in tables_attributes:
+                    attributes = tables_attributes.get(table)
+                    for attribute in attributes:
+                        if attribute[0].lower() in CANDIDATE_PASSWORD_FIELDS:
+                            tablesWithPassword.append(PasswordFieldInfo(table=table, password_column=attribute[0]))
+                return tablesWithPassword
+            else:
+                return []
+        
+        except Exception as e:
+            print("error", e)
 
 
 class SemanticPasswordAttributeFindStrategy(PasswordAttributeFindStrategy):
