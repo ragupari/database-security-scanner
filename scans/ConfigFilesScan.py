@@ -27,14 +27,22 @@ class ConfigFilesScan(BaseScan):
 
             if host and username and password:
                 result = dbmsConfigChecker.check_config(host, username, password, provided_paths=args.get("config_paths"))
-                return CheckResult(
-                    check_id=self.check_id,
-                    status="PASS",
-                    message=f"Scanned Config files",
-                    evidence={"Configs": result},
-                    article_refs=["Art. 32(1) Security of processing"], # update act
-                    severity="high", # update severity
-                )
+                if len(result) == 0:
+                    return CheckResult(
+                        check_id=self.check_id,
+                        status="PASS",
+                        message=f"Scanned Config files",
+                        severity="N\A"
+                    )
+                else:
+                    return CheckResult(
+                        check_id=self.check_id,
+                        status="FAIL",
+                        message=f"Scanned Config files",
+                        evidence={"Configs": result},
+                        article_refs=["Art. 32(1) Security of processing"], # update act
+                        severity="high", # update severity
+                    )
             else:
                 return CheckResult(
                     check_id=self.check_id,
