@@ -1,6 +1,7 @@
 import time, uuid
 from typing import List, Dict, Any, Optional, Tuple, AsyncGenerator
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
+from scans.UserAuditScan import UserAuditScan
 from scans.ConfigFilesScan import ConfigFilesScan
 from classes.BaseClasses.BaseScan import BaseScan
 from scans.BrutePasswordFieldScan import BrutePasswordFieldScan
@@ -13,7 +14,8 @@ REGISTERED_TESTS: dict[str, BaseScan] = {
     "V1_SUPPORTED_VERSION": DatabaseVersionScan(),
     "D1_PII_DATA": PiiDataScan(),
     "BRUTE_PASSWORD_FIELD_SCAN": BrutePasswordFieldScan(),
-    "CONFIG_FILES_SCAN": ConfigFilesScan()
+    "CONFIG_FILES_SCAN": ConfigFilesScan(),
+    "USER_AUDIT_001" : UserAuditScan()
     # add more later
 }
 
