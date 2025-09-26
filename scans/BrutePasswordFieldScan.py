@@ -24,7 +24,7 @@ class BrutePasswordFieldScan(BaseScan):
                     check_id=self.check_id,
                     status="FAIL",
                     message=f"Found some not hashed password fields",
-                    evidence={"Password_Fields": passwordFields},
+                    evidence={"Not encrypted Password Fields": passwordFields},
                     article_refs=["Art. 35 GDPR Data protection impact assessment"], # update act
                     severity="high", # update severity
                 )
@@ -33,17 +33,15 @@ class BrutePasswordFieldScan(BaseScan):
                     check_id=self.check_id,
                     status="PASS",
                     message=f"Scanning password fields complete",
-                    evidence={"Password_Fields": passwordFields},
+                    evidence={"Password Fields": "No unencrypted password field found"},
                     article_refs=["Art. 35 GDPR Data protection impact assessment"], # update act
                     severity="high", # update severity
                 )
         except Exception as e:
+            print(e)
             return CheckResult(
                 check_id=self.check_id,
                 status="ERROR",
                 message=f"Error Occured while checking password columns",
-                evidence={"Password_Fields": ""},
-                article_refs=["Art. 35 GDPR Data protection impact assessment"],  # update act
-                severity="high", # update severity
             )
         

@@ -21,8 +21,8 @@ class PostgresConfigChecker(DatabaseConfigChecker):
             "method": [("trust", "hba_trust_authentication")],
         }
 
-    def check_config(self, host: str, username: str, password:str,provided_paths: Optional[list[str]] = None ) -> dict[str, bool]:
-        findings: dict[str, bool] = {}
+    def check_config(self, host: str, username: str, password:str,provided_paths: Optional[list[str]] = None ) -> dict[str, str]:
+        findings: dict[str, str] = {}
         config_files = self.dbms.get_config_files(host, username, password,provided_paths=provided_paths)
 
         for path, config in config_files.items():
@@ -51,10 +51,10 @@ class PostgresConfigChecker(DatabaseConfigChecker):
             if setting in self.rules_postgresql_conf:
                 for bad_value, finding_key in self.rules_postgresql_conf[setting]:
                     if value == bad_value:
-                        findings[finding_key] = True
+                        findings[finding_key] = setting + ":" + bad_value
         return findings
 
-    def _check_pg_hba_conf(self, config: str, findings: dict[str, bool]):
+    def _check_pg_hba_conf(self, config: str, findings: dict[str, str]):
         lines = []
         for raw_line in config.splitlines():
             raw_line = raw_line.strip()
@@ -74,7 +74,7 @@ class PostgresConfigChecker(DatabaseConfigChecker):
                 key_words = ("trust", "password") 
                 for word in key_words:
                     if word in row:
-                        findings["weak_auth_method"] = True
+                        findings["weak_auth_method"] = "True"
 
             # if len(row) >= 5:
             #     conn_type, database, user, address, method = row[:5]
