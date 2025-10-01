@@ -174,3 +174,33 @@ class MySQLDatabaseManagementSystem(DatabaseManagementSystem):
         except Exception as e:
             print(f"❌ Error fetching MySQL version: {e}")
             raise
+
+    async def get_user_permissions(self) -> dict:
+        """Return MySQL users and their access"""
+
+        users = []
+        usersAccess = []
+
+        with self.connection.cursor(pymysql.cursors.DictCursor) as cur:
+            # Get all users from mysql.user
+            cur.execute("SELECT DISTINCT user, host FROM mysql.user;")
+            rows = cur.fetchall()
+            for row in rows:
+                username = row["user"]
+                host = row["host"]
+                user_identifier = f"{username}@{host}"
+                users.append(user_identifier)
+
+                # Fetch grants for each user
+                cur.execute(f"SHOW GRANTS FOR `{username}`@`{host}`;")
+                grants = cur.fetchall()
+
+                for g in grants:
+                    # Each grant is stored in the first column
+                    grant_string = list(g.values())[0]
+                    usersAccess.append({
+                        "user": user_identifier,
+                        "grant": grant_string
+                    })
+
+        return {"users": users, "usersAccess": usersAccess}
