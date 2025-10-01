@@ -6,11 +6,7 @@
     "icon": "Settings",
     "args": [],
     "severity": "high",
-    "category_tags": [
-      "recommended",
-      "version",
-      "compatibility"
-    ]
+    "category_tags": ["recommended", "version", "compatibility"]
   },
   {
     "id": "D1_PII_DATA",
@@ -19,23 +15,54 @@
     "icon": "Lock",
     "args": [],
     "severity": "critical",
-    "category_tags": [
-      "recommended",
-      "data-scan",
-      "pii"
-    ]
+    "category_tags": ["recommended", "data-scan", "pii"]
   },
   {
     "id": "CONFIG_FILES_SCAN",
     "name": "Configuration Audit",
     "details": "Review database configuration for security best practices",
     "icon": "Settings",
-    "args": [],
+    "args": [
+      {
+        "name": "config_paths",
+        "type": "array",
+        "items": { "type": "string" },
+        "label": "Configuration file paths",
+        "default": ["<path_to_config_file>/pg_hba.conf"],
+        "placeholder": "<path_to_config_file>/pg_hba.conf",
+        "required": true,
+        "description": "List of paths to database configuration files (used when checking local config files)"
+      },
+      {
+        "name": "remote",
+        "type": "object",
+        "label": "Remote connection",
+        "required": true,
+        "description": "Remote server connection info (use localhost for local containers)",
+        "properties": {
+          "host": {
+            "type": "string",
+            "label": "Host",
+            "placeholder": "remote server ip address or localhost",
+            "required": true
+          },
+          "username": {
+            "type": "string",
+            "label": "Username",
+            "placeholder": "username",
+            "required": true
+          },
+          "password": {
+            "type": "password",
+            "label": "Password",
+            "placeholder": "password",
+            "required": true
+          }
+        }
+      }
+    ],
     "severity": "high",
-    "category_tags": [
-      "configuration",
-      "audit"
-    ]
+    "category_tags": ["configuration", "audit"]
   },
   {
     "id": "BRUTE_PASSWORD_FIELD_SCAN",
@@ -44,10 +71,7 @@
     "icon": "Lock",
     "args": [],
     "severity": "high",
-    "category_tags": [
-      "recommended",
-      "data-scan"
-    ]
+    "category_tags": ["recommended", "data-scan"]
   },
   {
     "id": "A1_ACCESS_CONTROL",
@@ -56,10 +80,7 @@
     "icon": "Lock",
     "args": [],
     "severity": "high",
-    "category_tags": [
-      "access",
-      "permissions"
-    ]
+    "category_tags": ["access", "permissions"]
   },
   {
     "id": "P1_PERFORMANCE_TEST",
@@ -68,10 +89,7 @@
     "icon": "Zap",
     "args": [],
     "severity": "medium",
-    "category_tags": [
-      "performance",
-      "resource"
-    ]
+    "category_tags": ["performance", "resource"]
   },
   {
     "id": "S1_SECURITY_HOLE",
@@ -80,10 +98,7 @@
     "icon": "Shield",
     "args": [],
     "severity": "critical",
-    "category_tags": [
-      "security",
-      "vulnerabilities"
-    ]
+    "category_tags": ["security", "vulnerabilities"]
   },
   {
     "id": "L1_LOGGING_CHECK",
@@ -92,10 +107,7 @@
     "icon": "Settings",
     "args": [],
     "severity": "medium",
-    "category_tags": [
-      "logging",
-      "audit"
-    ]
+    "category_tags": ["logging", "audit"]
   },
   {
     "id": "B1_BACKUP_VERIFICATION",
@@ -104,10 +116,6 @@
     "icon": "HelpCircle",
     "args": [],
     "severity": "high",
-    "category_tags": [
-      "backup",
-      "recovery",
-      "recommended"
-    ]
+    "category_tags": ["backup", "recovery"]
   }
 ]
