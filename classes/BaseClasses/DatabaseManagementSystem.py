@@ -47,4 +47,9 @@ class DatabaseManagementSystem():
     async def get_version_details(self) -> dict:
         """Return the version, version comments as dict"""
         raise NotImplementedError
+    
+    async def get_user_permissions(self) -> dict:
+        """Return the users and their access"""
+        raise NotImplementedError
+
 

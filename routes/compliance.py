@@ -34,7 +34,7 @@ async def scan_stream(websocket: WebSocket):
         dbms: DatabaseManagementSystem = await DatabaseManagementSystemFactory().getDatabaseManagementSystem(
             engine=engine, connection=connection, checks=checks
         )
-        
+        print("args:", args)
         # Stream results one by one immediately
         async for result in run_checks_stream(dbms, checks, args):
             await websocket.send_json(result.dict())

@@ -149,3 +149,21 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
         except Exception as e:
             print(f"❌ Error fetching Postgres version: {e}")
             raise
+
+    async def get_user_permissions(self) -> dict:
+        """Return the users and their access"""
+        query = """
+        SELECT * FROM information_schema.role_table_grants
+        """
+        rows = await self.connection.fetch(query)
+
+        # Convert asyncpg Record objects to dicts
+        usersAccess = [dict(row) for row in rows]
+
+        query = """
+        SELECT DISTINCT grantee FROM information_schema.role_table_grants
+        """
+        rows = await self.connection.fetch(query)
+        users = [row["grantee"] for row in rows]
+
+        return {"users": users, "usersAccess": usersAccess}

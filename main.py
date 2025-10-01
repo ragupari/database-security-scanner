@@ -67,12 +67,6 @@ def get_json_data():
     # Return JSON response to client
     return JSONResponse(content=data)
 
-
-
-
-
-
-
 @app.post("/db-scan-password-field", response_model=PasswordScanSuccessResponse, responses=db_password_scan_responses)
 async def db_scan_password_field(request: DBScanRequest):
     try:
