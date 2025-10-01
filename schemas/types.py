@@ -3,7 +3,6 @@ from typing import List, Optional
 
 from schemas.enums import HashType
 
-
 class Credential(BaseModel):
     username: str
     password: str

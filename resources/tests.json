@@ -1,0 +1,113 @@
+[
+  {
+    "id": "V1_SUPPORTED_VERSION",
+    "name": "PostgreSQL Supported Version Check",
+    "details": "Checks if the database version is supported",
+    "icon": "Settings",
+    "args": [],
+    "severity": "high",
+    "category_tags": [
+      "recommended",
+      "version",
+      "compatibility"
+    ]
+  },
+  {
+    "id": "D1_PII_DATA",
+    "name": "PII Data Scan",
+    "details": "Searches for Personally Identifiable Information in database",
+    "icon": "Lock",
+    "args": [],
+    "severity": "critical",
+    "category_tags": [
+      "recommended",
+      "data-scan",
+      "pii"
+    ]
+  },
+  {
+    "id": "CONFIG_FILES_SCAN",
+    "name": "Configuration Audit",
+    "details": "Review database configuration for security best practices",
+    "icon": "Settings",
+    "args": [],
+    "severity": "high",
+    "category_tags": [
+      "configuration",
+      "audit"
+    ]
+  },
+  {
+    "id": "BRUTE_PASSWORD_FIELD_SCAN",
+    "name": "Password Storage Review",
+    "details": "Analyze how passwords are stored",
+    "icon": "Lock",
+    "args": [],
+    "severity": "high",
+    "category_tags": [
+      "recommended",
+      "data-scan"
+    ]
+  },
+  {
+    "id": "A1_ACCESS_CONTROL",
+    "name": "Access Control Review",
+    "details": "Analyze user permissions and access patterns",
+    "icon": "Lock",
+    "args": [],
+    "severity": "high",
+    "category_tags": [
+      "access",
+      "permissions"
+    ]
+  },
+  {
+    "id": "P1_PERFORMANCE_TEST",
+    "name": "Performance Test",
+    "details": "Evaluate database performance and resource usage",
+    "icon": "Zap",
+    "args": [],
+    "severity": "medium",
+    "category_tags": [
+      "performance",
+      "resource"
+    ]
+  },
+  {
+    "id": "S1_SECURITY_HOLE",
+    "name": "Known Security Hole Scan",
+    "details": "Scans for known vulnerabilities in database versions",
+    "icon": "Shield",
+    "args": [],
+    "severity": "critical",
+    "category_tags": [
+      "security",
+      "vulnerabilities"
+    ]
+  },
+  {
+    "id": "L1_LOGGING_CHECK",
+    "name": "Logging Configuration Check",
+    "details": "Ensure logging is enabled and securely configured",
+    "icon": "Settings",
+    "args": [],
+    "severity": "medium",
+    "category_tags": [
+      "logging",
+      "audit"
+    ]
+  },
+  {
+    "id": "B1_BACKUP_VERIFICATION",
+    "name": "Backup and Recovery Verification",
+    "details": "Verify backups are running and can be restored",
+    "icon": "HelpCircle",
+    "args": [],
+    "severity": "high",
+    "category_tags": [
+      "backup",
+      "recovery",
+      "recommended"
+    ]
+  }
+]

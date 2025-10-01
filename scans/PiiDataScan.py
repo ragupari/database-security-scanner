@@ -307,7 +307,7 @@ class PiiDataScan(BaseScan):
     """
     check_id = "D1_PII_DATA"
 
-    def run(self, conn, context: Dict[str, Any], args: Optional[Dict[str, Any]]) -> CheckResult:
+    async def run(self, conn, context: Dict[str, Any], args: Optional[Dict[str, Any]]) -> CheckResult:
         """
         context expects:
           - engine: "mysql" | "postgresql"

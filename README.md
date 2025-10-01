@@ -68,7 +68,7 @@ Navigate to http://127.0.0.1:8000/docs
     "checks": [
         // Supported Checks
         "D1_PII_DATA",
-        "V1_SUPPORTED_VERSION"
+        "V1_SUPPOR3TED_VERSION"
     ],
     "timeout_sec": 0
 }

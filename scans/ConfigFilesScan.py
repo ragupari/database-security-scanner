@@ -12,29 +12,43 @@ class ConfigFilesScan(BaseScan):
     async def run(self, dbms: DatabaseManagementSystem, context: Dict[str, Any], args: Optional[Dict[str, Any]]) -> CheckResult:
         try:
             dbmsConfigChecker = ConfigCheckerFactory().get_config_checker(dbms=dbms)
-            if(not args or not args.get("config_paths")):
+            remote = args.get("remote")
+            if(not args or not remote):
                 return CheckResult(
                     check_id=self.check_id,
-                    status="FAIL",
-                    message=f"config_paths not given",
+                    status="ERROR",
+                    message=f"remote server credentials not given",
                     severity="unknown"
                 )
-            result = dbmsConfigChecker.check_config(provided_paths=args.get("config_paths"))
 
-            return CheckResult(
-                check_id=self.check_id,
-                status="PASS",
-                message=f"Scanned Config files",
-                evidence={"Configs": result},
-                article_refs=["Art32"], # update act
-                severity="high", # update severity
-            )
+            host = remote.get("host")
+            username = remote.get("username")
+            password = remote.get("password")
+
+            if host and username and password:
+                result = dbmsConfigChecker.check_config(host, username, password, provided_paths=args.get("config_paths"))
+                return CheckResult(
+                    check_id=self.check_id,
+                    status="PASS",
+                    message=f"Scanned Config files",
+                    evidence={"Configs": result},
+                    article_refs=["Art. 32(1) Security of processing"], # update act
+                    severity="high", # update severity
+                )
+            else:
+                return CheckResult(
+                    check_id=self.check_id,
+                    status="ERROR",
+                    message=f"host, username or password not given",
+                    severity="unknown"
+                )
+
 
         except Exception as e:
             print(e)
             return CheckResult(
                 check_id=self.check_id,
-                status="FAIL",
+                status="ERROR",
                 message=f"Exception occured during scanning config files",
                 severity="unknown", # update severity
             )
