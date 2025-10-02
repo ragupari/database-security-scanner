@@ -4,9 +4,12 @@ from typing import Dict, Any, List, Optional, Tuple
 from classes.BaseClasses.BaseScan import BaseScan
 from schemas.requests import CheckResult
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
+from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
 
 # --- Config knobs ---
 SAMPLE_SIZE = 500
+ENTROPY_THRESHOLD = 4.2
+HASH_LENGTHS = {32, 40, 44, 64}
 ENTROPY_THRESHOLD = 4.2
 HASH_LENGTHS = {32, 40, 44, 64}
 
@@ -104,6 +107,8 @@ def _pattern_hits(vals: List[str]) -> Dict[str, int]:
         for k in [
             "email", "nic_lk", "phone", "passport", "ipv4",
             "ipv6", "mac", "name_like", "address_like", "credit_card_luhn"
+            "email", "nic_lk", "phone", "passport", "ipv4",
+            "ipv6", "mac", "name_like", "address_like", "credit_card_luhn"
         ]
     }
     for s in vals:
@@ -167,6 +172,8 @@ def _classify(signals: Dict[str, Any]) -> Tuple[int, str]:
     pii_keys = [
         "email", "nic_lk", "phone", "passport", "ipv4",
         "ipv6", "mac", "credit_card_luhn", "name_like", "address_like"
+        "email", "nic_lk", "phone", "passport", "ipv4",
+        "ipv6", "mac", "credit_card_luhn", "name_like", "address_like"
     ]
     if any(signals["pattern_hits"].get(k, 0) > 0 for k in pii_keys):
         score += 3
@@ -196,6 +203,7 @@ def _classify(signals: Dict[str, Any]) -> Tuple[int, str]:
 class PiiDataScan(BaseScan):
     """
     Scan for sensitive PII in PostgreSQL columns and classify as plaintext or encrypted/tokenized
+    Scan for sensitive PII in PostgreSQL columns and classify as plaintext or encrypted/tokenized
     """
     check_id = "D1_PII_DATA"
 
@@ -205,10 +213,12 @@ class PiiDataScan(BaseScan):
         sample_size = int(context.get("sample_size") or SAMPLE_SIZE)
         try:
             tables = await dbms.get_tables()
+            tables = await dbms.get_tables()
         except Exception as e:
             return CheckResult(
                 check_id=self.check_id,
                 status="FAIL",
+                message=f"Failed to enumerate tables: {e}",
                 message=f"Failed to enumerate tables: {e}",
                 evidence={"engine": engine, "database": dbname},
                 article_refs=["Art32"],
@@ -216,6 +226,11 @@ class PiiDataScan(BaseScan):
             )
 
         findings: List[Dict[str, Any]] = []
+        scanned, plaintext_hits, pii_columns = 0, 0, 0
+
+        for table in tables:
+            try:
+                attributes = await dbms.get_table_attributes(table)
         scanned, plaintext_hits, pii_columns = 0, 0, 0
 
         for table in tables:
@@ -287,11 +302,14 @@ class PiiDataScan(BaseScan):
                 "engine": engine,
                 "database": dbname,
                 "tables": tables,
+                "database": dbname,
+                "tables": tables,
                 "summary": {
                     "columns_scanned": scanned,
                     "pii_columns_flagged": pii_columns,
                     "plaintext_pii_columns": plaintext_hits,
                 },
+                "findings": findings[:200],
                 "findings": findings[:200],
             },
             article_refs=["Art32"],
