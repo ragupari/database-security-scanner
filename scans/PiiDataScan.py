@@ -231,11 +231,6 @@ class PiiDataScan(BaseScan):
         for table in tables:
             try:
                 attributes = await dbms.get_table_attributes(table)
-        scanned, plaintext_hits, pii_columns = 0, 0, 0
-
-        for table in tables:
-            try:
-                attributes = await dbms.get_table_attributes(table)
             except Exception:
                 continue
             for colname, datatype in attributes:
