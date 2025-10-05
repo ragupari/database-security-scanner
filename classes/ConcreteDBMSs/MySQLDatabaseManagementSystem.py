@@ -1,6 +1,8 @@
+from typing import Optional
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
 import pymysql
 import asyncio
+from services.RemoteConfigFileLoader import RemoteConfigFileLoader
 
 class MySQLDatabaseManagementSystem(DatabaseManagementSystem):
     async def connect_with_password(self, user: str, password: str, host: str, port: str, database: str):
@@ -157,6 +159,35 @@ class MySQLDatabaseManagementSystem(DatabaseManagementSystem):
             print(f"❌ Error selecting from {tableName}: {e}")
             raise
 
+    def find_config_paths(self, host: str, username: str, password:str) -> list[str]:
+        finder = RemoteConfigFileLoader(host, username, password)
+        finder.connect()
+        keywords = ["my.cnf"]
+        file_paths = finder.find_config_files(keywords)
+        finder.disconnect()
+        if len(file_paths) > 0:
+            return file_paths
+        else:
+            raise FileNotFoundError("MySQL config not found.")
+    
+    def get_config_files(self, host: str, username: str, password:str, provided_paths: Optional[list[str]] = None) -> dict[str, str]:
+        paths = provided_paths
+        if provided_paths == None:
+            paths = self.find_config_paths(host, username, password)
+
+        print(paths)
+        config_files = {}
+        finder = RemoteConfigFileLoader(host, username, password)
+        finder.connect()
+        try:
+            for path in paths:
+                content = finder.load_file_content(path, password=password)
+                config_files[path] = content
+            finder.disconnect()
+        except Exception as e:
+            print(e)
+        return config_files
+    
     async def get_version_details(self) -> dict:
         if not self.connection:
             raise RuntimeError("Not connected to database")
