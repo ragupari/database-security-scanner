@@ -74,11 +74,22 @@
     "category_tags": ["recommended", "data-scan"]
   },
   {
-    "id": "A1_ACCESS_CONTROL",
+    "id": "USER_AUDIT_001",
     "name": "Access Control Review",
     "details": "Analyze user permissions and access patterns",
     "icon": "Lock",
-    "args": [],
+    "args": [
+      {
+        "name": "admin_users",
+        "type": "array",
+        "items": { "type": "string" },
+        "label": "admin usernames",
+        "default": ["vulnuser"],
+        "placeholder": "vulnuser",
+        "required": true,
+        "description": "List of usernames of the database admins"
+      }
+    ],
     "severity": "high",
     "category_tags": ["access", "permissions"]
   },
