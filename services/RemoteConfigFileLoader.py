@@ -1,3 +1,4 @@
+import re
 import paramiko
 from typing import List
 
@@ -52,11 +53,19 @@ class RemoteConfigFileLoader:
 
             error = stderr.read().decode()
             output = stdout.read().decode()
+
+            if re.search(r'No such file or directory', output):
+                print(f"Remote file not found: {file_path}")
+                raise FileNotFoundError(f"Remote file not found: {file_path}")
             
             if error:
                 print(f"ERROR: {error.strip()}")
                 raise Exception("Error occured during load_file_content")
             return output
+
+        except FileNotFoundError as e:
+            raise FileNotFoundError(f"Remote file not found: {file_path}")
+
         except Exception as e:
             raise Exception("Error occured during load_file_content")
 

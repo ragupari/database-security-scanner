@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 import json
+from classes.ConcreteDBMSs.MySQLDatabaseManagementSystem import MySQLDatabaseManagementSystem
 from classes.ConfigCheckers.PostgresConfigChecker import PostgresConfigChecker
 from routes.compliance import router as compliance_router
 from routes.testRoutes import router as test_router
@@ -133,6 +134,21 @@ async def db_connection_status(
             await postgreSQLDBMS.get_tables()  # simple operation to check connection
             
             return {"status": "connected"}
+        
+        elif engine.lower() == "mysql":
+            dbms = MySQLDatabaseManagementSystem()
+            # Attempt connection
+            await dbms.connect_with_password(
+                user=user,
+                password=password,
+                host=host,
+                port=port,
+                database=database,
+            )
+            # Optionally run a lightweight check query here to confirm connection
+            await dbms.get_tables()  # simple operation to check connection
+            return {"status": "connected"}
     except Exception as e:
         # Log or handle the exception as needed
+        print(e)
         return {"status": "disconnected", "error": str(e)}

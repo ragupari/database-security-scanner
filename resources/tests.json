@@ -1,7 +1,7 @@
 [
   {
     "id": "V1_SUPPORTED_VERSION",
-    "name": "PostgreSQL Supported Version Check",
+    "name": "Database Supported Version Check",
     "details": "Checks if the database version is supported",
     "icon": "Settings",
     "args": [],
@@ -69,7 +69,28 @@
     "name": "Password Storage Review",
     "details": "Analyze how passwords are stored",
     "icon": "Lock",
-    "args": [],
+    "args": [
+      {
+        "name": "passwordFieldFinder",
+        "type": "string",
+        "items": { "type": "string" },
+        "label": "Password Field Finder",
+        "default": "brute",
+        "placeholder": "brute",
+        "required": true,
+        "description": "Which method to use detecting password fields (brute/ai)"
+      },
+      {
+        "name": "passwordChecker",
+        "type": "string",
+        "items": { "type": "string" },
+        "label": "Password hash detector",
+        "default": "brute",
+        "placeholder": "brute",
+        "required": true,
+        "description": "Which method to use detecting if passwords are hashed (brute/ai)"
+      }
+    ],
     "severity": "high",
     "category_tags": ["recommended", "data-scan"]
   },
