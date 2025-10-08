@@ -2,6 +2,7 @@ annotated-types==0.7.0
 anyio==4.10.0
 asyncpg==0.30.0
 bcrypt==4.3.0
+cachetools==6.2.0
 blis==0.7.11
 catalogue==2.0.10
 certifi==2025.8.3
@@ -16,9 +17,13 @@ en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_
 fastapi==0.116.1
 filelock==3.19.1
 gevent==25.8.2
+google-auth==2.41.1
+google-genai==1.41.0
 greenlet==3.2.4
 h11==0.16.0
+httpcore==1.0.9
 httptools==0.6.4
+httpx==0.28.1
 idna==3.10
 invoke==2.2.0
 Jinja2==3.1.6
@@ -37,6 +42,8 @@ phonenumbers==9.0.15
 preshed==3.0.10
 presidio_analyzer==2.2.360
 psycopg2==2.9.10
+pyasn1==0.6.1
+pyasn1_modules==0.4.2
 pycparser==2.22
 pydantic==2.11.7
 pydantic_core==2.33.2
@@ -47,6 +54,7 @@ python-dotenv==1.1.1
 PyYAML==6.0.2
 regex==2025.9.18
 requests==2.32.5
+rsa==4.9.1
 requests-file==2.1.0
 rich==14.1.0
 shellingham==1.5.4
@@ -57,6 +65,7 @@ spacy-legacy==3.0.12
 spacy-loggers==1.0.5
 srsly==2.5.1
 starlette==0.47.2
+tenacity==9.1.2
 thinc==8.2.5
 tldextract==5.3.0
 tqdm==4.67.1

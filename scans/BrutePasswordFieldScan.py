@@ -1,7 +1,8 @@
 from typing import Any, Dict, Optional
 from classes.BaseClasses.DatabasePasswordFieldChecker import DatabasePasswordFieldChecker
+from classes.Factory.DatabasePasswordFieldCheckerFactory import DatabasePasswordFieldCheckerFactory
 from classes.Strategies.PasswordCheckStrategy import BrutePasswordCheckStrategy, PasswordCheckStrategy
-from classes.Strategies.PasswordAttributeFindStrategy import BrutePasswordAttributeFindStrategy, PasswordAttributeFindStrategy
+from classes.Strategies.PasswordAttributeFindStrategy import AIPasswordAttributeFindStrategy, BrutePasswordAttributeFindStrategy, PasswordAttributeFindStrategy
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
 from classes.BaseClasses.BaseScan import BaseScan
 from schemas.requests import CheckResult
@@ -12,11 +13,11 @@ class BrutePasswordFieldScan(BaseScan):
     
     async def run(self, dbms: DatabaseManagementSystem, context: Dict[str, Any], args: Optional[Dict[str, Any]]) -> CheckResult:
         try:
-            dbms_checker = DatabasePasswordFieldChecker(
-                dbms=dbms,
-                findPasswordField=BrutePasswordAttributeFindStrategy,
-                passwordCheck=BrutePasswordCheckStrategy,
-            )
+            passwordFieldFinder = args.get("passwordFieldFinder", "brute")
+            passwordChecker = args.get("passwordChecker", "brute")
+
+            dbms_checker = DatabasePasswordFieldCheckerFactory.getPasswordFieledChecker(dbms=dbms, passwordFieldFinder=passwordFieldFinder , passwordChecker=passwordChecker)
+            
             await dbms_checker.get_password_field()
             passwordFields : list[NotSecurePasswordField] = await dbms_checker.is_password_hashed()
             if(len(passwordFields) > 0):
@@ -37,11 +38,28 @@ class BrutePasswordFieldScan(BaseScan):
                     article_refs=["Art. 35 GDPR Data protection impact assessment"], # update act
                     severity="high", # update severity
                 )
-        except Exception as e:
-            print(e)
+
+        except ValueError as e:
+            print(f"Configuration error: {e}")
             return CheckResult(
                 check_id=self.check_id,
                 status="ERROR",
-                message=f"Error Occured while checking password columns",
+                message=f"Error Occured while checking password columns: {e}",
+            )
+        
+        except NotImplementedError as e:
+            print(f"Feature not implemented: {e}")
+            return CheckResult(
+                check_id=self.check_id,
+                status="ERROR",
+                message=f"Error Occured while checking password columns: {e}",
+            )
+        
+        except Exception as e:
+            print(f"Unexpected error: {type(e).__name__}: {e}")
+            return CheckResult(
+                check_id=self.check_id,
+                status="ERROR",
+                message=f"Error Occured while checking password columns: {e}",
             )
         

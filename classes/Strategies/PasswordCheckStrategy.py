@@ -27,6 +27,8 @@ class PasswordCheckStrategy(IHashedPasswordCheckStrategy, ISaltedPasswordCheckSt
 class BrutePasswordCheckStrategy(PasswordCheckStrategy):
     async def isHashed(dbms : DatabaseManagementSystem, passwordFieldInfo : list[PasswordFieldInfo]) -> list[NotSecurePasswordField]:
         try:
+            if len(passwordFieldInfo) == 0:
+                return []
             notSecure : list[NotSecurePasswordField] = []
             i = 0
             for info in passwordFieldInfo:
