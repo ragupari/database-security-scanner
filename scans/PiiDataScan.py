@@ -4,6 +4,7 @@ from typing import Dict, Any, List, Optional, Tuple
 from classes.BaseClasses.BaseScan import BaseScan
 from schemas.requests import CheckResult
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
+from utils.Pii_Detector import detect_pii
 
 # --- Config knobs ---
 SAMPLE_SIZE = 500
@@ -226,6 +227,7 @@ class PiiDataScan(BaseScan):
                 fixed = _fixed_length_hint(vals[:100])
                 ent_joined = '\n'.join(vals[:50])
                 entropy = _entropy_per_char(ent_joined) if ent_joined else 0.0
+                pii_entities = detect_pii(",".join(vals))
                 signals = {
                     "flagged_by_name": name_flag,
                     "pattern_hits": patt,
@@ -235,6 +237,7 @@ class PiiDataScan(BaseScan):
                     "base64ish_hits": b64,
                     "binary_type": binary,
                     "entropy_bits_per_char": round(entropy, 2),
+                    "presidio_analyzer": pii_entities
                 }
                 score, klass = _classify(signals)
                 scanned += 1

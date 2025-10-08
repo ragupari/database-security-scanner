@@ -1,20 +1,26 @@
 CREATE DATABASE IF NOT EXISTS testdb;
+CREATE DATABASE IF NOT EXISTS testdb;
 USE testdb;
 
+DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS users;
+
 CREATE TABLE users (
   id INT PRIMARY KEY AUTO_INCREMENT,
   full_name VARCHAR(100) NOT NULL,
   email VARCHAR(150) UNIQUE NOT NULL,
+  credit_card_number VARCHAR(150) NOT NULL,
+  card_brand VARCHAR(150) NOT NULL,
+  card_expiry VARCHAR(150) NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-INSERT INTO users (full_name, email) VALUES
-('Alice Silva', 'alice@example.com'),
-('Bob Perera', 'bob@example.com'),
-('Chanuka Jay', 'chanuka@example.com');
+INSERT INTO users (full_name, email, credit_card_number, card_brand, card_expiry)
+VALUES
+('Alice Silva', 'alice@example.com', '4242424242424242', 'Visa', '12/2026'),
+('Bob Perera',  'bob@example.com',   '5555555555554444', 'MasterCard', '11/2025'),
+('Chanuka Jay', 'chanuka@example.com','4012888888881881', 'Visa', '08/2027');
 
-DROP TABLE IF EXISTS orders;
 CREATE TABLE orders (
   id INT PRIMARY KEY AUTO_INCREMENT,
   user_id INT NOT NULL,
