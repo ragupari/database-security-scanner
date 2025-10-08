@@ -51,13 +51,20 @@ class ConfigFilesScan(BaseScan):
                     severity="unknown"
                 )
 
+        except FileNotFoundError as e:
+            print(f"Exception occured during scanning config files: {e}")
+            return CheckResult(
+                check_id=self.check_id,
+                status="ERROR",
+                message=f"Exception occured during scanning config files: {e}",
+            )
 
         except Exception as e:
             print(e)
             return CheckResult(
                 check_id=self.check_id,
                 status="ERROR",
-                message=f"Exception occured during scanning config files",
+                message=f"Exception occured during scanning config files {e}",
                 severity="unknown", # update severity
             )
         
