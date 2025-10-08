@@ -15,6 +15,7 @@ ENVS = [
     "CONNECT_TIMEOUT_SEC",
     "QUERY_TIMEOUT_SEC",
     "LOG_LEVEL",
+    "GEMINI_API_KEY",
     "TEST_SSH_HOST",
     "TEST_SSH_USER",
     "TEST_SSH_PASSWORD",
@@ -38,6 +39,7 @@ DEFAULT_CONNECT_TIMEOUT_SEC = int(os.getenv("CONNECT_TIMEOUT_SEC", "15"))
 DEFAULT_QUERY_TIMEOUT_SEC = int(os.getenv("QUERY_TIMEOUT_SEC", "15"))
 
 LOG_LEVEL: Final[str] = os.getenv("LOG_LEVEL")
+GEMINI_API_KEY: Final[str] = os.getenv("GEMINI_API_KEY")
 
 TEST_SSH_HOST: Final[str] = os.getenv("TEST_SSH_HOST")
 TEST_SSH_USER: Final[str] = os.getenv("TEST_SSH_USER")
