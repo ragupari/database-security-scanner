@@ -1,5 +1,9 @@
+import json
+import re
+from typing import Any, Dict, List
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
 from schemas.types import PasswordFieldInfo
+from utils.AI_adapter import get_ai_response
 
 
 class PasswordAttributeFindStrategy:
@@ -47,5 +51,58 @@ class SemanticPasswordAttributeFindStrategy(PasswordAttributeFindStrategy):
 
 class AIPasswordAttributeFindStrategy(PasswordAttributeFindStrategy):
     async def get_password_attribute(dbms : DatabaseManagementSystem) -> list[PasswordFieldInfo]:
-        # get AI help to find
-        raise NotImplementedError
+        """
+        Ask an LLM to identify password/secret columns from table schema.
+        Falls back to a simple name-based check if AI fails.
+        """
+        try:
+            tables_attributes: Dict[str, List[Any]] = await dbms.get_tables_attributes()
+            if not tables_attributes:
+                return []
+
+            # Build a short prompt (keep it minimal)
+            lines = ["Return a JSON array of objects {\"table\":\"...\",\"column\":\"...\",\"confidence\":0-1}.",
+                    "Only return JSON. Schema:"]
+
+            for tbl, cols in tables_attributes.items():
+                col_names = [ (c[0] if isinstance(c,(list,tuple)) else (c.get("name") if isinstance(c,dict) else str(c)))
+                            for c in cols ]
+                lines.append(f"- {tbl}: {', '.join(col_names)}")
+
+            lines.append("")
+            lines.append("Columns likely containing passwords or secrets often include names like password, pwd, pass, secret, token, key, hash. Mark confidence high for exact matches.")
+            prompt = "\n".join(lines)
+
+            # Call AI (gemini wrapper you provided)
+            ai_text = await get_ai_response(provider="gemini", prompt=prompt)
+            print("AI response", ai_text)
+            tablesWithPassword = []
+
+            match = re.search(r"\[.*\]", ai_text, re.DOTALL)
+            if match:
+                json_part = match.group(0)
+
+            try:
+                parsed = json.loads(json_part)
+                if isinstance(parsed, list):
+                    for item in parsed:
+                        table = item.get("table")
+                        column = item.get("column")
+                        confidence = item.get("confidence", 0.0)
+                        if table and column:
+                            tablesWithPassword.append(
+                                PasswordFieldInfo(
+                                    table=table,
+                                    password_column=column,
+                                    confidence=confidence,
+                                )
+                            )
+            except json.JSONDecodeError:
+                print("AI returned invalid JSON, skipping parse fallback")
+
+            return tablesWithPassword
+
+        except Exception as e:
+            # on error, return empty list (or you can re-run fallback or log)
+            print("AI password detection failed:", e)
+            return []

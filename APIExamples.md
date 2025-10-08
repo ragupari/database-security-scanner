@@ -189,9 +189,25 @@ Finds Password fields from selected list of password fields names and checks if 
     "checks": [
         "BRUTE_PASSWORD_FIELD_SCAN"
     ],
+{
+    "engine": "postgresql",
+    "connection": {
+        "host": "127.0.0.1",
+        "port": 5433,
+        "user": "vulnuser",
+        "password": "12345",
+        "database": "vuln_db"
+    },
+    "checks": [
+        "BRUTE_PASSWORD_FIELD_SCAN"
+    ],
     "args" : {
-        "admin_users" : ["vulnuser"]
+        "BRUTE_PASSWORD_FIELD_SCAN" : {
+            "passwordFieldFinder" : "brute", // or "ai"
+            "passwordChecker" : "brute" // or "ai" not implemented though
+        }
     }
+}
 }
 ```
 #### Response
