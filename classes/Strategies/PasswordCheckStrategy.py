@@ -34,11 +34,11 @@ class BrutePasswordCheckStrategy(PasswordCheckStrategy):
             for info in passwordFieldInfo:
                 data = await dbms.select_table(tableName=info.table, limit=5)
                 if len(data) > 0:
-                    password = data[0].get(info.password_column)
+                    password = str(data[0].get(info.password_column))
                     if password != None and len(password) > 0:
                         reslut = detect_hash(password)
                         if reslut.type == "unknown":
-                            notSecure.append(NotSecurePasswordField(table=info.table, password_column=info.password_column, detection_result=reslut))
+                            notSecure.append(NotSecurePasswordField(table=info.table, password_column=info.password_column, confidence=info.confidence, detection_result=reslut))
             return notSecure
         except Exception as e:
             current_func = inspect.currentframe().f_code.co_name

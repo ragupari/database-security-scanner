@@ -14,6 +14,7 @@ class DBMetaData(BaseModel):
 class PasswordFieldInfo(BaseModel):
     table: str
     password_column: str
+    confidence : float
     salt_column: Optional[str] = None
 
 class DetectionResult(BaseModel):
@@ -25,4 +26,5 @@ class DetectionResult(BaseModel):
 class NotSecurePasswordField(BaseModel):
     table: str
     password_column: str
+    confidence : float
     detection_result: Optional[DetectionResult]
