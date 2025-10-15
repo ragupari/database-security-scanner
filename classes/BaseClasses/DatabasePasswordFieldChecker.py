@@ -16,3 +16,6 @@ class DatabasePasswordFieldChecker():
 
     async def is_password_hashed(self):
         return await self.passwordCheck.isHashed(dbms=self.dbms, passwordFieldInfo=self.passwordFieldInfo)
+
+    async def is_password_salted(self):
+        return await self.passwordCheck.isSalted(dbms=self.dbms, passwordFieldInfo=self.passwordFieldInfo)
