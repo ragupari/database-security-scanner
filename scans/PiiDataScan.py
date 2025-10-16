@@ -43,7 +43,9 @@ VALIDATORS = {
 }
 
 TEXTY_TYPES_PG = {'character varying', 'varchar', 'character', 'char', 'text', 'json', 'jsonb', 'citext'}
+TEXTY_TYPES_MYSQL = {'varchar', 'char', 'text', 'tinytext', 'mediumtext', 'longtext','json'}
 BINARY_TYPES_PG = {'bytea'}
+BINARY_TYPES_MYSQL = {'binary', 'varbinary', 'blob', 'tinyblob', 'mediumblob', 'longblob'}
 
 def _luhn_ok(num: str) -> bool:
     digits = ''.join(ch for ch in num if ch.isdigit())
@@ -76,13 +78,23 @@ def _entropy_per_char(s: str) -> float:
 def _flagged_by_name(colname: str) -> bool:
     return any(re.search(rx, colname) for rx in NAME_REGEXES)
 
-def _is_texty(dt: str) -> bool:
+def _is_texty(dt: str , engine = "postgres") -> bool:
     dt = (dt or "").lower()
-    return dt in TEXTY_TYPES_PG
+    if engine == "postgres":
+        return dt in TEXTY_TYPES_PG
+    elif engine == "mysql":
+        return dt in TEXTY_TYPES_MYSQL
+    return False
+        
+    
 
-def _is_binary(dt: str) -> bool:
+def _is_binary(dt: str , engine = "postgres") -> bool:
     dt = (dt or "").lower()
-    return dt in BINARY_TYPES_PG
+    if engine == 'postgres':
+        return dt in BINARY_TYPES_PG
+    elif engine == 'mysql':
+        return dt in BINARY_TYPES_MYSQL
+    return False
 
 def _pattern_hits(vals: List[str]) -> Dict[str, int]:
     hits = {
