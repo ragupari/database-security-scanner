@@ -6,7 +6,7 @@ from classes.Strategies.PasswordAttributeFindStrategy import AIPasswordAttribute
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
 from classes.BaseClasses.BaseScan import BaseScan
 from schemas.requests import CheckResult
-from schemas.types import NotSecurePasswordField
+from schemas.types import NotSecurePasswordField, NotSecureSaltField
 
 class BrutePasswordFieldScan(BaseScan):
     check_id = "BRUTE_PASSWORD_FIELD_SCAN"
@@ -20,12 +20,16 @@ class BrutePasswordFieldScan(BaseScan):
             
             await dbms_checker.get_password_field()
             passwordFields : list[NotSecurePasswordField] = await dbms_checker.is_password_hashed()
+            saltFields : list[NotSecureSaltField] = await dbms_checker.is_password_salted()
             if(len(passwordFields) > 0):
                 return CheckResult(
                     check_id=self.check_id,
                     status="FAIL",
-                    message=f"Found some not hashed password fields",
-                    evidence={"Not encrypted Password Fields": passwordFields},
+                    message=f"Found some issues in storing passwords",
+                    evidence={
+                            "Not encrypted Password Fields": passwordFields,
+                            "Not salted Password Fields" : saltFields
+                        },
                     article_refs=["Art. 35 GDPR Data protection impact assessment"], # update act
                     severity="high", # update severity
                 )

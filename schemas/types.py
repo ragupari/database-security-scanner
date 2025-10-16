@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from schemas.enums import HashType
 
@@ -14,6 +14,7 @@ class DBMetaData(BaseModel):
 class PasswordFieldInfo(BaseModel):
     table: str
     password_column: str
+    confidence : float
     salt_column: Optional[str] = None
 
 class DetectionResult(BaseModel):
@@ -25,4 +26,11 @@ class DetectionResult(BaseModel):
 class NotSecurePasswordField(BaseModel):
     table: str
     password_column: str
+    confidence : float
     detection_result: Optional[DetectionResult]
+
+class NotSecureSaltField(BaseModel):
+    table: str
+    password_column: str
+    confidence : float
+    detection_result: Dict[str, Any]

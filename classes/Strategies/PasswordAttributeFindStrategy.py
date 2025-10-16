@@ -34,7 +34,7 @@ class BrutePasswordAttributeFindStrategy(PasswordAttributeFindStrategy):
                     attributes = tables_attributes.get(table)
                     for attribute in attributes:
                         if attribute[0].lower() in CANDIDATE_PASSWORD_FIELDS:
-                            tablesWithPassword.append(PasswordFieldInfo(table=table, password_column=attribute[0]))
+                            tablesWithPassword.append(PasswordFieldInfo(table=table, password_column=attribute[0], confidence=0.9))
                 return tablesWithPassword
             else:
                 return []
@@ -70,7 +70,15 @@ class AIPasswordAttributeFindStrategy(PasswordAttributeFindStrategy):
                 lines.append(f"- {tbl}: {', '.join(col_names)}")
 
             lines.append("")
-            lines.append("Columns likely containing passwords or secrets often include names like password, pwd, pass, secret, token, key, hash. Mark confidence high for exact matches.")
+            lines.append("You are an expert database security analyst. ")
+            lines.append("Your task is to review the provided database schema and ONLY identify columns that are intended to store a user's *login password* or *password hash*.")
+            lines.append("Rules:")
+            lines.append("- Strictly **exclude** columns that store other types of sensitive data")
+            lines.append("- Do NOT mark payment card fields (names like card, card_number, credit_card, card_expiry, card_cvv)")
+            lines.append("- Do NOT mark columns like id, email, name, created_at, amount, item, user_id, timestamps, etc.")
+            lines.append("- Only return columns that are *clearly password-related or secret-related*.")
+            lines.append("- If the column name is ambiguous, DO NOT return them")
+            lines.append("- Columns likely containing passwords or secrets often include names like password, pwd, pass, secret, token, key, hash. Mark confidence high for exact matches.")
             prompt = "\n".join(lines)
 
             # Call AI (gemini wrapper you provided)
@@ -89,7 +97,7 @@ class AIPasswordAttributeFindStrategy(PasswordAttributeFindStrategy):
                         table = item.get("table")
                         column = item.get("column")
                         confidence = item.get("confidence", 0.0)
-                        if table and column:
+                        if table and column and confidence > 0.5:
                             tablesWithPassword.append(
                                 PasswordFieldInfo(
                                     table=table,
