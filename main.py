@@ -28,6 +28,7 @@ from schemas.responses import ConfigScanSuccessResponse, PasswordScanSuccessResp
 from docs.responses import db_password_scan_responses, db_config_scan_responses
 from schemas.types import NotSecurePasswordField
 
+import config
 # Create FastAPI instance
 app = FastAPI(
     title="Database Security Scanner",
@@ -37,6 +38,8 @@ app = FastAPI(
 
 origins = [
     "http://localhost:8080",  # React app origin
+    # "http://192.168.1.108:8080",
+    config.FRONTEND_ORIGIN
 ]
 
 app.add_middleware(

@@ -19,6 +19,7 @@ ENVS = [
     "TEST_SSH_HOST",
     "TEST_SSH_USER",
     "TEST_SSH_PASSWORD",
+    "FRONTEND_ORIGIN"
 ]
 
 for var in ENVS:
@@ -44,6 +45,8 @@ GEMINI_API_KEY: Final[str] = os.getenv("GEMINI_API_KEY")
 TEST_SSH_HOST: Final[str] = os.getenv("TEST_SSH_HOST")
 TEST_SSH_USER: Final[str] = os.getenv("TEST_SSH_USER")
 TEST_SSH_PASSWORD: Final[str] = os.getenv("TEST_SSH_PASSWORD")
+
+FRONTEND_ORIGIN: Final[str] = os.getenv("FRONTEND_ORIGIN")
 
 # === support matrix (EDIT with real vendor dates) ===
 SUPPORT_MATRIX = {
