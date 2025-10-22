@@ -13,6 +13,13 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
         db_url = f"postgresql://{user}:{password}@{host}:{port}/{database}"
         try:
             self.connection = await asyncpg.connect(db_url)
+            self.connection_pool = await asyncpg.create_pool(
+                dsn=db_url,
+                min_size=1,   # minimum connections in the pool
+                max_size=10,   # maximum connections (tune as needed)
+                command_timeout=60  # optional timeout
+            )
+            print("✅ Postgres Connection pool created successfully")
         except Exception as e:
             print(e)
 
@@ -94,43 +101,56 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
             await self.fetch_tables_attributes()
             return self.tables_attribute
 
-    async def select_table(self, tableName: str, limit: str)-> list[dict]:
-        if not self.connection:
-            raise RuntimeError("Not connected to database")
+    async def select_table(self, tableName: str, limit: int)-> list[dict]:
+        if self.connection_pool:
+            async with self.connection_pool.acquire() as connection:
+                rows = await connection.fetch(f"SELECT * FROM {tableName} LIMIT $1", limit)
+                return [dict(row) for row in rows]
         
-        query = f"SELECT * FROM {tableName} LIMIT $1"
-        rows = await self.connection.fetch(query, limit)
+        # Fallback to single connection
+        if self.connection:
+            query = f"SELECT * FROM {tableName} LIMIT $1"
+            rows = await self.connection.fetch(query, limit)
 
-        # Convert asyncpg Record objects to dicts
-        data = [dict(row) for row in rows]
+            # Convert asyncpg Record objects to dicts
+            data = [dict(row) for row in rows]
 
-        return data
+            return data
+            
+        # if both connection_pool and connection not exisit
+        raise RuntimeError("Database connection not established.")
 
     def find_config_paths(self, host: str, username: str, password:str) -> list[str]:
-        finder = RemoteConfigFileLoader(host, username, password)
-        finder.connect()
-        keywords = ["postgresql.conf", "pg_hba.conf"]
-        file_paths = finder.find_config_files(keywords)
-        finder.disconnect()
-        if len(file_paths) > 0:
-            return file_paths
-        else:
-            raise FileNotFoundError("PostgreSQL config not found.")
-    
-    def get_config_files(self, host: str, username: str, password:str, provided_paths: Optional[list[str]] = None) -> dict[str, str]:
-        paths = provided_paths
-        if provided_paths == None:
-            paths = self.find_config_paths(host, username, password)
+        try:
+            finder = RemoteConfigFileLoader(host, username, password)
+            finder.connect()
+            keywords = ["postgresql.conf", "pg_hba.conf"]
+            file_paths = finder.find_config_files(keywords)
+            finder.disconnect()
+            if len(file_paths) > 0:
+                return file_paths
+            else:
+                raise FileNotFoundError("PostgreSQL config not found.")
+        except Exception as e:
+            print("Exeption in find_config_paths", e)
 
-        print(paths)
-        config_files = {}
-        finder = RemoteConfigFileLoader(host, username, password)
-        finder.connect()
-        for path in paths:
-            content = finder.load_file_content(path, password=password)
-            config_files[path] = content
-        finder.disconnect()
-        return config_files
+    def get_config_files(self, host: str, username: str, password:str, provided_paths: Optional[list[str]] = None) -> dict[str, str]:
+        try:
+            paths = provided_paths
+            if provided_paths == None:
+                paths = self.find_config_paths(host, username, password)
+
+            print(paths)
+            config_files = {}
+            finder = RemoteConfigFileLoader(host, username, password)
+            finder.connect()
+            for path in paths:
+                content = finder.load_file_content(path, password=password)
+                config_files[path] = content
+            finder.disconnect()
+            return config_files
+        except Exception as e:
+            print("Exeption in get_config_files", e)
     
     async def get_version_details(self) -> dict:
         if not self.connection:
