@@ -8,6 +8,7 @@ class DatabaseManagementSystem():
 
         # Connection-related instance variable
         self.connection = None
+        self.connection_pool = None
 
     async def connect_with_password(self):
         raise NotImplementedError
