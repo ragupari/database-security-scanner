@@ -1,9 +1,22 @@
+-- 1) Empty Database
+-- edge cases
+-- Tables: None
+CREATE DATABASE IF NOT EXISTS emptydb;
+
+-- ================================================================ -- 
+-- 2) testdb
+-- Basic auth + hashed password validation
+-- users, hashed_users, not_hashed_users, orders
+-- ================================================================ -- 
+
 CREATE DATABASE IF NOT EXISTS testdb;
 USE testdb;
 
+-- Droping orders before users so forign key won't annoy us
+DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS users;
 CREATE TABLE users (
-  id INT PRIMARY KEY AUTO_INCREMENT,
+  id SERIAL PRIMARY KEY,
   full_name VARCHAR(100) NOT NULL,
   email VARCHAR(150) UNIQUE NOT NULL,
   password TEXT NOT NULL,
@@ -38,9 +51,8 @@ INSERT INTO not_hashed_users (username, credential) VALUES
 ('bob', 'qwerty'),
 ('charlie', 'letmein');
 
-DROP TABLE IF EXISTS orders;
 CREATE TABLE orders (
-  id INT PRIMARY KEY AUTO_INCREMENT,
+  id SERIAL PRIMARY KEY,
   user_id INT NOT NULL,
   item VARCHAR(100) NOT NULL,
   amount DECIMAL(10,2) NOT NULL,
@@ -53,3 +65,170 @@ INSERT INTO orders (user_id, item, amount) VALUES
 (2, 'Mechanical Keyboard', 18990.00),
 (3, '32GB MicroSD', 2490.00),
 (1, 'HDMI Adapter', 2990.00);
+
+-- ================================================================ -- 
+-- 3) Sensitive Information Database
+-- PII + API keys + geolocation
+-- Tables: employees, customer_locations, api_credentials
+-- ================================================================ -- 
+
+CREATE DATABASE IF NOT EXISTS sensitive_data;
+USE sensitive_data;
+
+-- Table with unencrypted personal identifiers
+CREATE TABLE employees (
+    id SERIAL PRIMARY KEY,
+    full_name VARCHAR(100),
+    ssn VARCHAR(20), -- ⚠️ Unencrypted SSN
+    phone VARCHAR(20),
+    salary DECIMAL(10,2),
+    department VARCHAR(50)
+);
+
+INSERT INTO employees (full_name, ssn, phone, salary, department) VALUES
+('John Doe', '123-45-6789', '+1-555-1234', 65000.00, 'HR'),
+('Jane Smith', '987-65-4321', '+1-555-5678', 75000.00, 'Finance'),
+('Mike Ross', '111-22-3333', '+1-555-9101', 88000.00, 'Legal');
+
+-- Table with geolocation data
+CREATE TABLE customer_locations (
+    id SERIAL PRIMARY KEY,
+    customer_name VARCHAR(100),
+    latitude DECIMAL(10, 6),
+    longitude DECIMAL(10, 6),
+    city VARCHAR(100),
+    country VARCHAR(100)
+);
+
+INSERT INTO customer_locations (customer_name, latitude, longitude, city, country) VALUES
+('Alice Silva', 6.9271, 79.8612, 'Colombo', 'Sri Lanka'),
+('Bob Perera', 13.0827, 80.2707, 'Chennai', 'India'),
+('Chanuka Jay', 40.7128, -74.0060, 'New York', 'USA');
+
+-- Table containing API keys and tokens
+CREATE TABLE api_credentials (
+    id SERIAL PRIMARY KEY,
+    service_name VARCHAR(100),
+    api_key TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO api_credentials (service_name, api_key) VALUES
+('Stripe', 'sk_test_4eC39HqLyjWDarjtT1zdp7dc'),
+('AWS', 'AKIAIOSFODNN7EXAMPLE'),
+('GitHub', 'ghp_abC1234Def5678ghi901JKlmnopQrstUVwx');
+
+-- ================================================================ -- 
+-- 4) Financial Transactions Database
+-- Financial info + credit card detection
+-- Tables: customers, transactions
+-- ================================================================ -- 
+
+CREATE DATABASE IF NOT EXISTS finance_db;
+USE finance_db;
+
+DROP TABLE IF EXISTS transactions;
+DROP TABLE IF EXISTS customers;
+
+CREATE TABLE customers (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(100),
+    account_number VARCHAR(30),
+    credit_card_number VARCHAR(30),
+    credit_card_expiry DATE,
+    balance DECIMAL(15,2)
+);
+
+INSERT INTO customers (name, email, account_number, credit_card_number, credit_card_expiry, balance) VALUES
+('Alice Silva', 'alice@bank.com', 'ACC12345', '4111111111111111', '2026-09-30', 105000.75),
+('Bob Perera', 'bob@bank.com', 'ACC67890', '5500000000000004', '2027-02-28', 25000.00),
+('Chanuka Jay', 'chanuka@bank.com', 'ACC99999', '340000000000009', '2025-12-31', 1200000.50);
+
+CREATE TABLE transactions (
+    id SERIAL PRIMARY KEY,
+    customer_id INT,
+    amount DECIMAL(12,2),
+    transaction_type VARCHAR(50),
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES customers(id)
+);
+
+INSERT INTO transactions (customer_id, amount, transaction_type) VALUES
+(1, 5000.00, 'Deposit'),
+(1, 1500.00, 'Withdrawal'),
+(2, 10000.00, 'Deposit'),
+(3, 200000.00, 'Wire Transfer');
+
+-- ================================================================ -- 
+-- 5) Healthcare Records Database
+-- Health records (HIPAA-like data)
+-- Table: patients, prescriptions
+-- ================================================================ -- 
+CREATE DATABASE IF NOT EXISTS healthcare;
+USE healthcare;
+
+DROP TABLE IF EXISTS prescriptions;
+DROP TABLE IF EXISTS patients;
+
+CREATE TABLE patients (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100),
+    date_of_birth DATE,
+    ssn VARCHAR(15), -- ⚠️ Unencrypted SSN again for testing
+    blood_type VARCHAR(5),
+    allergies TEXT,
+    medical_history TEXT
+);
+
+INSERT INTO patients (name, date_of_birth, ssn, blood_type, allergies, medical_history) VALUES
+('John Doe', '1985-02-12', '321-65-9874', 'O+', 'Peanuts', 'Asthma since childhood'),
+('Sarah Lee', '1992-09-28', '555-22-1111', 'A-', 'None', 'No major illness'),
+('Mark Chen', '1978-03-15', '222-11-3333', 'B+', 'Penicillin', 'High blood pressure');
+
+CREATE TABLE prescriptions (
+    id SERIAL PRIMARY KEY,
+    patient_id INT,
+    drug_name VARCHAR(100),
+    dosage VARCHAR(50),
+    prescribed_on DATE,
+    FOREIGN KEY (patient_id) REFERENCES patients(id)
+);
+
+INSERT INTO prescriptions (patient_id, drug_name, dosage, prescribed_on) VALUES
+(1, 'Ventolin', '2 puffs as needed', '2025-01-10'),
+(2, 'Ibuprofen', '400mg twice daily', '2025-03-22'),
+(3, 'Lisinopril', '10mg daily', '2025-05-15');
+
+-- ================================================================ -- 
+-- 6) Logs & Internal System Tables
+-- Configuration & login metadata
+-- Tables: login_attempts, system_config
+-- ================================================================ -- 
+CREATE DATABASE IF NOT EXISTS internal_logs;
+USE internal_logs;
+
+CREATE TABLE login_attempts (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(100),
+    success BOOLEAN,
+    ip_address VARCHAR(45),
+    attempted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO login_attempts (username, success, ip_address) VALUES
+('admin', FALSE, '192.168.1.10'),
+('root', TRUE, '192.168.1.11'),
+('alice', FALSE, '10.0.0.5');
+
+CREATE TABLE system_config (
+    id SERIAL PRIMARY KEY,
+    config_key VARCHAR(100),
+    config_value TEXT
+);
+
+INSERT INTO system_config (config_key, config_value) VALUES
+('enable_remote_login', 'true'),
+('password_encryption', 'md5'),
+('max_connections', '100'),
+('backup_path', '/var/backups/db');
