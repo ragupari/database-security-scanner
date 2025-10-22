@@ -105,30 +105,36 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
         return data
 
     def find_config_paths(self, host: str, username: str, password:str) -> list[str]:
-        finder = RemoteConfigFileLoader(host, username, password)
-        finder.connect()
-        keywords = ["postgresql.conf", "pg_hba.conf"]
-        file_paths = finder.find_config_files(keywords)
-        finder.disconnect()
-        if len(file_paths) > 0:
-            return file_paths
-        else:
-            raise FileNotFoundError("PostgreSQL config not found.")
-    
-    def get_config_files(self, host: str, username: str, password:str, provided_paths: Optional[list[str]] = None) -> dict[str, str]:
-        paths = provided_paths
-        if provided_paths == None:
-            paths = self.find_config_paths(host, username, password)
+        try:
+            finder = RemoteConfigFileLoader(host, username, password)
+            finder.connect()
+            keywords = ["postgresql.conf", "pg_hba.conf"]
+            file_paths = finder.find_config_files(keywords)
+            finder.disconnect()
+            if len(file_paths) > 0:
+                return file_paths
+            else:
+                raise FileNotFoundError("PostgreSQL config not found.")
+        except Exception as e:
+            print("Exeption in find_config_paths", e)
 
-        print(paths)
-        config_files = {}
-        finder = RemoteConfigFileLoader(host, username, password)
-        finder.connect()
-        for path in paths:
-            content = finder.load_file_content(path, password=password)
-            config_files[path] = content
-        finder.disconnect()
-        return config_files
+    def get_config_files(self, host: str, username: str, password:str, provided_paths: Optional[list[str]] = None) -> dict[str, str]:
+        try:
+            paths = provided_paths
+            if provided_paths == None:
+                paths = self.find_config_paths(host, username, password)
+
+            print(paths)
+            config_files = {}
+            finder = RemoteConfigFileLoader(host, username, password)
+            finder.connect()
+            for path in paths:
+                content = finder.load_file_content(path, password=password)
+                config_files[path] = content
+            finder.disconnect()
+            return config_files
+        except Exception as e:
+            print("Exeption in get_config_files", e)
     
     async def get_version_details(self) -> dict:
         if not self.connection:
