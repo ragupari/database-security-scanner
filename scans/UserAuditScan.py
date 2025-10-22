@@ -1,5 +1,6 @@
 from typing import Dict, Any, Optional
 from classes.BaseClasses.BaseScan import BaseScan
+
 from classes.Factory.UserAuditCheckerFactory import UserAuditCheckerFactory
 from schemas.requests import CheckResult
 class UserAuditScan(BaseScan):
@@ -11,17 +12,43 @@ class UserAuditScan(BaseScan):
         """
         try:
             usersPermissions = await dbms.get_user_permissions()
+        
             admin_users = None
             if args:
-                admin_users = args.get("admin_users") 
+                admin_users = args.get("admin_users")
             if admin_users == None:
                 admin_users = []
 
             checker = UserAuditCheckerFactory().get_user_audit_checker(dbms=dbms)
-            results = checker.analyze_role_table_grants(grants=usersPermissions["usersAccess"], admin_users=admin_users)
-            results["users"] = usersPermissions["users"]
+            results = checker.analyze_role_table_grants(usersPermissions, admin_users)
 
-            if(results.get("summary").get("issues_found") > 0):
+            by_severity = results.get("summary").get("by_severity")
+            
+            if by_severity:
+                critical = by_severity.get("critical", 0)
+                high = by_severity.get("high", 0)
+                medium = by_severity.get("medium", 0)
+            else:
+                return CheckResult(
+                    check_id=self.check_id,
+                    status="PASS",
+                    message="User privilege audit completed",
+                    evidence= results,
+                    article_refs=["Art. 25 Data protection by design and by default"],
+                    severity="N/A"
+                )
+
+            if(critical > 0):
+                return CheckResult(
+                    check_id=self.check_id,
+                    status="FAIL",
+                    message="User privilege audit completed",
+                    evidence= results,
+                    article_refs=["Art. 25 Data protection by design and by default"],
+                    severity="critical"
+                )
+            
+            if(high > 0):
                 return CheckResult(
                     check_id=self.check_id,
                     status="FAIL",
@@ -30,14 +57,15 @@ class UserAuditScan(BaseScan):
                     article_refs=["Art. 25 Data protection by design and by default"],
                     severity="high"
                 )
-            else:
+
+            if(medium > 0):
                 return CheckResult(
                     check_id=self.check_id,
-                    status="PASS",
+                    status="WARN",
                     message="User privilege audit completed",
                     evidence= results,
                     article_refs=["Art. 25 Data protection by design and by default"],
-                    severity="high"
+                    severity="medium"
                 )
 
         except Exception as e:

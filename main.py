@@ -151,6 +151,8 @@ async def db_connection_status(
             # Optionally run a lightweight check query here to confirm connection
             await dbms.get_tables()  # simple operation to check connection
             return {"status": "connected"}
+        else:
+            return {"status": "not connected", "error": "engine not supported"}
     except Exception as e:
         # Log or handle the exception as needed
         print(e)
