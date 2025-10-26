@@ -170,7 +170,7 @@ class MySQLDatabaseManagementSystem(DatabaseManagementSystem):
         else:
             raise FileNotFoundError("MySQL config not found.")
     
-    def get_config_files(self, host: str, username: str, password:str, provided_paths: Optional[list[str]] = None) -> dict[str, str]:
+    def get_config_files(self, host: str, username: str, password:str, provided_paths: Optional[list[str]] = None, is_sudo_required: bool = False ) -> dict[str, str]:
         paths = provided_paths
         if provided_paths == None:
             paths = self.find_config_paths(host, username, password)
@@ -181,7 +181,7 @@ class MySQLDatabaseManagementSystem(DatabaseManagementSystem):
         finder.connect()
         try:
             for path in paths:
-                content = finder.load_file_content(path, password=password)
+                content = finder.load_file_content(path, password=password, is_sudo_required=is_sudo_required)
                 config_files[path] = content
             finder.disconnect()
         except Exception as e:

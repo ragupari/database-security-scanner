@@ -1,5 +1,6 @@
 from typing import Any, Dict, Optional
 
+from CustomExceptions import InvalidConfigError
 from classes.Agents.ConfigScanAgent import ConfigScanAgent
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
 from classes.Factory.ConfigCheckerFactory import ConfigCheckerFactory
@@ -29,9 +30,12 @@ class ConfigFilesScan(BaseScan):
                 host = remote.get("host")
                 username = remote.get("username")
                 password = remote.get("password")
+                is_sudo_required = remote.get("is_sudo_required", None)
+                if is_sudo_required != None:
+                    is_sudo_required = str(is_sudo_required).strip().lower() == "true"
 
-                if host and username and password:
-                    result = dbmsConfigChecker.check_config(host, username, password, provided_paths=args.get("config_paths"))
+                if host and username and password and is_sudo_required != None:
+                    result = dbmsConfigChecker.check_config(host, username, password, provided_paths=args.get("config_paths"), is_sudo_required=is_sudo_required)
                     if len(result) == 0:
                         return CheckResult(
                             check_id=self.check_id,
@@ -52,9 +56,18 @@ class ConfigFilesScan(BaseScan):
                     return CheckResult(
                         check_id=self.check_id,
                         status="ERROR",
-                        message=f"host, username or password not given",
-                        severity="unknown"
+                        message=f"host, username, password or is_sudo_required not given",
+                        severity="N/A"
                     )
+                
+        except InvalidConfigError as e:
+            print(f"Exception occured during scanning config files: {e}")
+            return CheckResult(
+                check_id=self.check_id,
+                status="ERROR",
+                message=f"Exception occured during scanning config files: {e} does not look like config file. content length {e.config_length}",
+                severity="N/A"
+            )
 
         except FileNotFoundError as e:
             print(f"Exception occured during scanning config files: {e}")
@@ -62,6 +75,7 @@ class ConfigFilesScan(BaseScan):
                 check_id=self.check_id,
                 status="ERROR",
                 message=f"Exception occured during scanning config files: {e}",
+                severity="N/A"
             )
 
         except Exception as e:
@@ -70,6 +84,6 @@ class ConfigFilesScan(BaseScan):
                 check_id=self.check_id,
                 status="ERROR",
                 message=f"Exception occured during scanning config files {e}",
-                severity="unknown", # update severity
+                severity="N/A",
             )
         

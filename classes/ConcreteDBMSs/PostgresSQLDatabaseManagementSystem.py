@@ -120,7 +120,7 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
         # if both connection_pool and connection not exisit
         raise RuntimeError("Database connection not established.")
 
-    def find_config_paths(self, host: str, username: str, password:str) -> list[str]:
+    def find_config_paths(self, host: str, username: str, password:str, is_sudo_required: bool = False ) -> list[str]:
         try:
             finder = RemoteConfigFileLoader(host, username, password)
             finder.connect()
@@ -134,18 +134,18 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
         except Exception as e:
             print("Exeption in find_config_paths", e)
 
-    def get_config_files(self, host: str, username: str, password:str, provided_paths: Optional[list[str]] = None) -> dict[str, str]:
+    def get_config_files(self, host: str, username: str, password:str, provided_paths: Optional[list[str]] = None, is_sudo_required: bool = False ) -> dict[str, str]:
         try:
             paths = provided_paths
             if provided_paths == None:
-                paths = self.find_config_paths(host, username, password)
+                paths = self.find_config_paths(host, username, password, is_sudo_required)
 
             print(paths)
             config_files = {}
             finder = RemoteConfigFileLoader(host, username, password)
             finder.connect()
             for path in paths:
-                content = finder.load_file_content(path, password=password)
+                content = finder.load_file_content(path, password=password, is_sudo_required=is_sudo_required)
                 config_files[path] = content
             finder.disconnect()
             return config_files

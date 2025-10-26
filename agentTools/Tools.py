@@ -45,12 +45,16 @@ class GetConfigFilesTool(BaseTool):
         return "Use async version of this tool"
 
     async def _arun(self, description: str) -> str:
+        is_sudo_required = self.remote_args.get("is_sudo_required")
+        if is_sudo_required != None:
+            is_sudo_required = str(is_sudo_required).strip().lower() == "true"
         try:
             config_files = self.dbms.get_config_files(
                 host=self.remote_args.get("host"),
                 username=self.remote_args.get("username"), 
                 password=self.remote_args.get("password"),
-                provided_paths=self.config_paths
+                provided_paths=self.config_paths,
+                is_sudo_required= is_sudo_required
             )
             return f"Config files content:\n{config_files}"
         except Exception as e:
