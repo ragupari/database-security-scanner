@@ -28,8 +28,22 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
         raise NotImplementedError
     
     async def close_connection(self):
-        await self.connection.close()
-        self.connection = None
+        """Closes both single connection and pool safely."""
+        try:
+            # ✅ Close pool first (handles multiple acquired connections)
+            if self.connection_pool:
+                await self.connection_pool.close()
+                self.connection_pool = None
+                print("🧹 Connection pool closed")
+
+            # ✅ Then close the direct connection (if open)
+            if self.connection and not self.connection.is_closed():
+                await self.connection.close()
+                self.connection = None
+                print("🧹 Direct connection closed")
+
+        except Exception as e:
+            print(f"⚠️ Error closing connections: {e}")
 
     async def fetch_tables(self):
         if not self.connection:
