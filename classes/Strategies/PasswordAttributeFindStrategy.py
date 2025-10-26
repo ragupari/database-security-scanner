@@ -29,18 +29,19 @@ class BrutePasswordAttributeFindStrategy(PasswordAttributeFindStrategy):
 
             tables_attributes = await dbms.get_tables_attributes()
             tablesWithPassword = []
-            if tables_attributes and len(tables_attributes) >0:
-                for table in tables_attributes:
-                    attributes = tables_attributes.get(table)
-                    for attribute in attributes:
-                        if attribute[0].lower() in CANDIDATE_PASSWORD_FIELDS:
-                            tablesWithPassword.append(PasswordFieldInfo(table=table, password_column=attribute[0], confidence=0.9))
-                return tablesWithPassword
-            else:
+
+            if not tables_attributes:
                 return []
+            
+            for table in tables_attributes:
+                attributes = tables_attributes.get(table)
+                for attribute in attributes:
+                    if attribute[0].lower() in CANDIDATE_PASSWORD_FIELDS:
+                        tablesWithPassword.append(PasswordFieldInfo(table=table, password_column=attribute[0], confidence=0.9))
+            return tablesWithPassword
         
         except Exception as e:
-            print("error", e)
+            print("Exception in BrutePasswordAttributeFindStrategy().get_password_attribute()", e)
 
 
 class SemanticPasswordAttributeFindStrategy(PasswordAttributeFindStrategy):
