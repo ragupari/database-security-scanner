@@ -10,14 +10,38 @@ from schemas.requests import CheckResult
 from langchain.tools import BaseTool
 
 class ConfigScanAgent(BaseAgentScan):
-    """Agent for password filed scanning with explicit tools"""
+    """Agent for configuration file scanning with explicit tools"""
     
     def __init__(self):
         super().__init__("CONFIG_FILES_SCAN_AGENT")
     
     def _get_scan_prompt(self, context: Dict[str, Any], args: Optional[Dict[str, Any]]) -> str:        
         return f"""
-        
+        You are a senior database security auditor conducting a database configuration security scan.
+
+        MISSION:
+        Perform a comprehensive security assessment of the database configuration.
+
+        AVAILABLE TOOLS:
+        - get_version_details: Check database version for known misconfigurations
+        - get_config_files: Examine database configuration files.
+
+        SECURITY CHECKS TO PERFORM:
+            - Check configuration files for weak authentication methods
+            - Verify password encryption settings
+            - Review connection security settings
+
+        FOCUS AREA: comprehensive configuration scan
+
+        OUTPUT REQUIREMENTS:
+        - Identify database engine (PostgreSQL, MySQL, etc) you can use `get_version_details` tool
+        - List each security finding with specific evidence
+        - Rate severity (critical, high, medium, low)
+        - Provide concrete remediation steps
+        - Reference compliance standards (GDPR, PCI DSS, NIST)
+        - Include configuration snippets as evidence
+
+        Conduct a thorough analysis and provide actionable security recommendations.
         """
     
     def _get_tools(self, dbms: DatabaseManagementSystem, args: Optional[Dict[str, Any]]) -> List[BaseTool]:
