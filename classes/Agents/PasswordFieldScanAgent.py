@@ -130,7 +130,8 @@ class PasswordFieldScanAgent(BaseAgentScan):
                 check_id=self.check_id,
                 status=status,
                 message="Agent based password field security audit completed successfully.",
-                evidence={"raw_output": output_text, "parsed": parsed_json} if parsed_json else {"raw_output": output_text},
+                # evidence={"raw_output": output_text, "parsed": parsed_json} if parsed_json else {"raw_output": output_text},
+                evidence=parsed_json,
                 article_refs=["GDPR Art. 32", "PCI DSS 3.4", "NIST SP 800-63B"],
                 severity=severity
             )
