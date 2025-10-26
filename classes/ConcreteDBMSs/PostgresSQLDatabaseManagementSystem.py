@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from typing import Optional
 import asyncpg
+from utils.sanitize import sanitize_identifier
 from utils.jsonSerializers import make_serializable
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
 from services.RemoteConfigFileLoader import RemoteConfigFileLoader
@@ -46,35 +47,64 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
             print(f"⚠️ Error closing connections: {e}")
 
     async def fetch_tables(self):
-        if not self.connection:
-            raise RuntimeError("Not connected to database")
+        try:
+            if not self.connection_pool:
+                raise RuntimeError("Not connected to database - no connection pool available")
 
-        query = """
-            SELECT table_name
-            FROM information_schema.tables
-            WHERE table_schema = 'public'
-        """
-        rows = await self.connection.fetch(query)
-        self.tables = [row["table_name"] for row in rows]
+            query = """
+                SELECT table_name
+                FROM information_schema.tables
+                WHERE table_schema = 'public'
+                ORDER BY table_name
+            """
+            
+            async with self.connection_pool.acquire() as connection:
+                rows = await connection.fetch(query)
+            
+            self.tables = [row["table_name"] for row in rows]
+            return self.tables
+            
+        except Exception as e:
+            print(f"Error in PostgresSQLDatabaseManagementSystem.fetch_tables: {e}")
+            raise
         
 
     async def fetch_tables_attributes(self):
-        if not self.connection:
-            raise RuntimeError("Not connected to database")
+        try:
+            # More efficient query to get all table attributes at once
+            print("new query")
+            query = """
+                SELECT table_name, column_name, data_type
+                FROM information_schema.columns
+                WHERE table_schema = 'public' 
+                AND table_name = ANY($1)
+                ORDER BY table_name, ordinal_position
+            """
+            
+            if not self.tables:
+                await self.fetch_tables()
+            
+            if not self.tables:
+                raise Exception("Could not fetch tables")
 
-        query = """
-            SELECT column_name, data_type
-            FROM information_schema.columns
-            WHERE table_name = $1
-        """
-        for table in self.tables:
-            rows = await self.connection.fetch(query, table)
+            if not self.connection_pool:
+                raise RuntimeError("Not connected to database")
 
-            attributes = [(row["column_name"], row["data_type"]) for row in rows]
+            # Single query for all tables
+            async with self.connection_pool.acquire() as connection:
+                rows = await connection.fetch(query, self.tables)
 
-            if self.tables_attribute is None:
-                self.tables_attribute = {}
-            self.tables_attribute[table] = attributes  
+            # Organize results by table
+            self.tables_attribute = {}
+            for row in rows:
+                table_name = row["table_name"]
+                if table_name not in self.tables_attribute:
+                    self.tables_attribute[table_name] = []
+                self.tables_attribute[table_name].append((row["column_name"], row["data_type"]))
+
+        except Exception as e:
+            print("Error in PostgresSQLDatabaseManagementSystem fetch_tables_attributes", e)
+            raise
 
 
     async def get_tables(self):
@@ -86,27 +116,39 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
 
 
     async def get_table_attributes(self, tablename: str):
-        if not self.connection:
-            raise RuntimeError("Not connected to database")
+        try:
+            if not self.connection_pool:
+                raise RuntimeError("Not connected to database - no connection pool available")
 
-        # ✅ cache check first
-        if self.tables_attribute and tablename in self.tables_attribute:
-            return self.tables_attribute[tablename]
-        
-        query = """
-            SELECT column_name, data_type
-            FROM information_schema.columns
-            WHERE table_name = $1
-        """
-        rows = await self.connection.fetch(query, tablename)
+            # ✅ cache check first
+            if self.tables_attribute and tablename in self.tables_attribute:
+                return self.tables_attribute[tablename]
+            
+            query = """
+                SELECT column_name, data_type
+                FROM information_schema.columns
+                WHERE table_name = $1
+                ORDER BY ordinal_position
+            """
+            
+            async with self.connection_pool.acquire() as connection:
+                rows = await connection.fetch(query, tablename)
 
-        attributes = [(row["column_name"], row["data_type"]) for row in rows]
+            if not rows:
+                return None
+                
+            attributes = [(row["column_name"], row["data_type"]) for row in rows]
 
-        if self.tables_attribute is None:
-            self.tables_attribute = {}
-        self.tables_attribute[tablename] = attributes
+            # Initialize dict if None and store in cache
+            if self.tables_attribute is None:
+                self.tables_attribute = {}
+            self.tables_attribute[tablename] = attributes
 
-        return attributes
+            return attributes
+            
+        except Exception as e:
+            print(f"Error in PostgresSQLDatabaseManagementSystem.get_table_attributes for table {tablename}: {e}")
+            return None
     
     async def get_tables_attributes(self):
         if self.tables_attribute != None:
@@ -115,24 +157,31 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
             await self.fetch_tables_attributes()
             return self.tables_attribute
 
-    async def select_table(self, tableName: str, limit: int)-> list[dict]:
-        if self.connection_pool:
-            async with self.connection_pool.acquire() as connection:
-                rows = await connection.fetch(f"SELECT * FROM {tableName} LIMIT $1", limit)
-                return [dict(row) for row in rows]
-        
-        # Fallback to single connection
-        if self.connection:
-            query = f"SELECT * FROM {tableName} LIMIT $1"
-            rows = await self.connection.fetch(query, limit)
-
-            # Convert asyncpg Record objects to dicts
-            data = [dict(row) for row in rows]
-
-            return data
+    async def select_table(self, tableName: str, limit: int=5) -> list[dict]:
+        try:
+            # Ensure tables are loaded
+            if not self.tables:
+                await self.fetch_tables()
             
-        # if both connection_pool and connection not exisit
-        raise RuntimeError("Database connection not established.")
+            # Use whitelist validation with actual table names
+            sanitized_table = sanitize_identifier(tableName, set(self.tables))
+            
+            if self.connection_pool:
+                async with self.connection_pool.acquire() as connection:
+                    query = f"SELECT * FROM {sanitized_table} LIMIT $1"
+                    rows = await connection.fetch(query, limit)
+                    return [dict(row) for row in rows]
+            
+            else:
+                raise RuntimeError("Database connection not established.")
+            
+        except ValueError as e:
+            print(f"Security error: Invalid table name '{tableName}': {e}")
+            print(f"Available tables: {self.tables}")
+            raise
+        except Exception as e:
+            print(f"Error in select_table for table '{tableName}': {e}")
+            raise
 
     def find_config_paths(self, host: str, username: str, password:str, is_sudo_required: bool = False ) -> list[str]:
         try:
@@ -167,15 +216,16 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
             print("Exeption in get_config_files", e)
     
     async def get_version_details(self) -> dict:
-        if not self.connection:
-            raise RuntimeError("Not connected to database")
-
         query = "SHOW server_version;"
 
         try:
-            version_full = await self.connection.fetchval(query)  # asyncpg fetch single value
-            # Extract the version pattern (numbers with dot) at the start
-            match = re.match(r"(\d+\.\d+)", version_full)
+            if self.connection_pool:
+                async with self.connection_pool.acquire() as connection:
+                    version_full = await connection.fetchval(query)  # asyncpg fetch single value
+                    # Extract the version pattern (numbers with dot) at the start
+                    match = re.match(r"(\d+\.\d+)", version_full)
+            else:
+                raise RuntimeError("Not connected to database")
             if match:
                 version = match.group(1)
             else:
@@ -278,8 +328,10 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
 
         for key, query in queries.items():
             try:
-                rows = await self.connection.fetch(query)
-                results[key] = [dict(row) for row in rows]
+                if self.connection_pool:
+                    async with self.connection_pool.acquire() as connection:
+                        rows = await connection.fetch(query)
+                        results[key] = [dict(row) for row in rows]
             except Exception as e:
                 # Store as an empty list but log the error text separately
                 results[key] = []
@@ -355,9 +407,11 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
         normal_results = {}
         for key, query in queries.items():
             try:
-                rows = await self.connection.fetch(query)
-                # Store as list of tuples
-                normal_results[key] = [tuple(row.values()) for row in rows]
+                if self.connection_pool:
+                    async with self.connection_pool.acquire() as connection:
+                        rows = await connection.fetch(query)
+                        # Store as list of tuples
+                        normal_results[key] = [tuple(row.values()) for row in rows]
             except Exception as e:
                 normal_results[key] = []
                 normal_results[f"{key}_error"] = str(e)
