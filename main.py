@@ -28,6 +28,7 @@ from schemas.responses import ConfigScanSuccessResponse, PasswordScanSuccessResp
 from docs.responses import db_password_scan_responses, db_config_scan_responses
 from schemas.types import NotSecurePasswordField
 
+import config
 # Create FastAPI instance
 app = FastAPI(
     title="Database Security Scanner",
@@ -37,6 +38,8 @@ app = FastAPI(
 
 origins = [
     "http://localhost:8080",  # React app origin
+    # "http://192.168.1.108:8080",
+    config.FRONTEND_ORIGIN
 ]
 
 app.add_middleware(
@@ -148,6 +151,8 @@ async def db_connection_status(
             # Optionally run a lightweight check query here to confirm connection
             await dbms.get_tables()  # simple operation to check connection
             return {"status": "connected"}
+        else:
+            return {"status": "not connected", "error": "engine not supported"}
     except Exception as e:
         # Log or handle the exception as needed
         print(e)

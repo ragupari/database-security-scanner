@@ -1,6 +1,7 @@
 import re
 import math
 from typing import Dict, Any, List, Optional, Tuple
+from classes.Strategies.PasswordCheckStrategy import mask_value
 from classes.BaseClasses.BaseScan import BaseScan
 from schemas.requests import CheckResult
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
@@ -240,6 +241,9 @@ class PiiDataScan(BaseScan):
                 ent_joined = '\n'.join(vals[:50])
                 entropy = _entropy_per_char(ent_joined) if ent_joined else 0.0
                 pii_entities = detect_pii(",".join(vals))
+                for entity in pii_entities:
+                    entity["value"] = mask_value(entity["value"])
+
                 signals = {
                     "flagged_by_name": name_flag,
                     "pattern_hits": patt,

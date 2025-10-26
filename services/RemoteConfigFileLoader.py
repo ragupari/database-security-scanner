@@ -2,6 +2,8 @@ import re
 import paramiko
 from typing import List
 
+from CustomExceptions import InvalidSudoError
+
 
 class RemoteConfigFileLoader:
     def __init__(self, host: str, username: str, password: str):
@@ -39,10 +41,10 @@ class RemoteConfigFileLoader:
 
         return list(set(found_files))  # remove duplicates
 
-    def load_file_content(self, file_path: str, password: str = None) -> str:
+    def load_file_content(self, file_path: str, password: str = None, is_sudo_required: bool = False ) -> str:
         """Read file content from remote host"""
         try:
-            if not password:
+            if not is_sudo_required:
                 command = f'cat "{file_path}"'
                 stdin, stdout, stderr = self.client.exec_command(command)
             else:
@@ -57,6 +59,10 @@ class RemoteConfigFileLoader:
             if re.search(r'No such file or directory', output):
                 print(f"Remote file not found: {file_path}")
                 raise FileNotFoundError(f"Remote file not found: {file_path}")
+            
+            if re.search(r'is not in the sudoers file', output):
+                print(f"sudo did not work: {file_path}")
+                raise InvalidSudoError(f"Sudo Failed, could not load file: {file_path}")
             
             if error:
                 print(f"ERROR: {error.strip()}")

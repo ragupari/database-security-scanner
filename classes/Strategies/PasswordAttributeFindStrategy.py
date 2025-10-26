@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 import re
 from typing import Any, Dict, List
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
@@ -27,20 +28,36 @@ class BrutePasswordAttributeFindStrategy(PasswordAttributeFindStrategy):
                 "credential"
             ]
 
+            path = Path("./resources/candidate_passwords.json")
+            if not path.exists():
+                return []
+            data = None
+            with open(path, "r") as f:
+                data = json.load(f)
+
+            if not data:
+                raise Exception("Could not load ./resources/candidate_passwords.json")
+            
+            CANDIDATE_PASSWORD_FIELDS = data["candidates"]
+
+            if not CANDIDATE_PASSWORD_FIELDS:
+                raise Exception("CANDIDATE_PASSWORD_FIELDS is empty")
+            
             tables_attributes = await dbms.get_tables_attributes()
             tablesWithPassword = []
-            if tables_attributes and len(tables_attributes) >0:
-                for table in tables_attributes:
-                    attributes = tables_attributes.get(table)
-                    for attribute in attributes:
-                        if attribute[0].lower() in CANDIDATE_PASSWORD_FIELDS:
-                            tablesWithPassword.append(PasswordFieldInfo(table=table, password_column=attribute[0], confidence=0.9))
-                return tablesWithPassword
-            else:
+
+            if not tables_attributes:
                 return []
+            
+            for table in tables_attributes:
+                attributes = tables_attributes.get(table)
+                for attribute in attributes:
+                    if attribute[0].lower() in CANDIDATE_PASSWORD_FIELDS:
+                        tablesWithPassword.append(PasswordFieldInfo(table=table, password_column=attribute[0], confidence=0.9))
+            return tablesWithPassword
         
         except Exception as e:
-            print("error", e)
+            print("Exception in BrutePasswordAttributeFindStrategy().get_password_attribute()", e)
 
 
 class SemanticPasswordAttributeFindStrategy(PasswordAttributeFindStrategy):

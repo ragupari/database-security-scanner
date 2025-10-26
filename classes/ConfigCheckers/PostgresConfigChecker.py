@@ -1,5 +1,6 @@
 import re
 from typing import Optional
+from CustomExceptions import InvalidConfigError
 from classes.BaseClasses.DatabaseConfigChecker import DatabaseConfigChecker
 from classes.ConcreteDBMSs.PostgresSQLDatabaseManagementSystem import PostgresSQLDatabaseManagementSystem
 
@@ -21,20 +22,29 @@ class PostgresConfigChecker(DatabaseConfigChecker):
             "method": [("trust", "hba_trust_authentication")],
         }
 
-    def check_config(self, host: str, username: str, password:str,provided_paths: Optional[list[str]] = None ) -> dict[str, str]:
+    def check_config(self, host: str, username: str, password:str,provided_paths: Optional[list[str]] = None, is_sudo_required: bool = False ) -> dict[str, str]:
         findings: dict[str, str] = {}
-        config_files = self.dbms.get_config_files(host, username, password,provided_paths=provided_paths)
+        try:
+            config_files = self.dbms.get_config_files(host, username, password,provided_paths=provided_paths, is_sudo_required=is_sudo_required)
 
-        for path, config in config_files.items():
-            if path.endswith("postgresql.conf"):
-                self._check_postgresql_conf(config, findings)
-            elif path.endswith("pg_hba.conf"):
-                self._check_pg_hba_conf(config, findings)
+            for path, config in config_files.items():
+                if path.endswith("postgresql.conf"):
+                    self._check_postgresql_conf(config, findings)
+                elif path.endswith("pg_hba.conf"):
+                    self._check_pg_hba_conf(config, findings)
 
-        return findings
+
+            return findings
+        
+        except Exception as e:
+            # print("Exception in PostgresConfigChecker.check_config", e)
+            raise e
 
     def _check_postgresql_conf(self, config: str, findings: dict[str, bool]):
         lines = []
+        if len(config) < 100 or config.find("is not in the sudoers file") != -1:
+            raise InvalidConfigError(f"postgresql conf: {config}", len(config))
+        
         for raw_line in config.splitlines():
             line = raw_line.strip()
             if not line or line.startswith("#"):

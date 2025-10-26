@@ -57,8 +57,24 @@
             "label": "Password",
             "placeholder": "password",
             "required": true
+          },
+          "is_sudo_required": {
+            "type": "string",
+            "label": "Is sudo required",
+            "placeholder": "True or False",
+            "required": true
           }
         }
+      },
+      {
+        "name": "mode",
+        "type": "string",
+        "items": { "type": "string" },
+        "label": "Mode",
+        "default": "traditional",
+        "placeholder": "traditional",
+        "required": true,
+        "description": "Which mode to use detecting password fields (agent/traditional(brute/ai))"
       }
     ],
     "severity": "high",
@@ -70,6 +86,16 @@
     "details": "Analyze how passwords are stored",
     "icon": "Lock",
     "args": [
+      {
+        "name": "mode",
+        "type": "string",
+        "items": { "type": "string" },
+        "label": "Mode",
+        "default": "traditional",
+        "placeholder": "traditional",
+        "required": true,
+        "description": "Which mode to use detecting password fields (agent/traditional(brute/ai))"
+      },
       {
         "name": "passwordFieldFinder",
         "type": "string",

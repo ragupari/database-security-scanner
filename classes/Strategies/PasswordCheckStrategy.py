@@ -30,7 +30,7 @@ class PasswordCheckStrategy(IHashedPasswordCheckStrategy, ISaltedPasswordCheckSt
 class BrutePasswordCheckStrategy(PasswordCheckStrategy):
     async def isHashed(dbms : DatabaseManagementSystem, passwordFieldInfo : list[PasswordFieldInfo]) -> list[NotSecurePasswordField]:
         try:
-            if len(passwordFieldInfo) == 0:
+            if not passwordFieldInfo:
                 return []
             notSecure : list[NotSecurePasswordField] = []
             i = 0
@@ -329,7 +329,7 @@ def mask_value(s: str, keep=4) -> str:
         return ""
     s = str(s)
     if len(s) <= keep * 2:
-        return "<masked>"
+        return s
     return f"{s[:keep]}...{s[-keep:]}"
 
 def _parse_bcrypt_cost(s: str) -> Optional[int]:
