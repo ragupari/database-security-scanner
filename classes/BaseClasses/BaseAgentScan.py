@@ -64,7 +64,9 @@ class BaseAgentScan(ABC):
             model="gemini-2.0-flash",
             google_api_key=config.GEMINI_API_KEY,
             temperature=0,
-            convert_system_message_to_human=True
+            model_kwargs={
+                "system_instruction": "You are a security audit assistant. Provide precise and safe recommendations."
+            }
         )
     
     @abstractmethod
