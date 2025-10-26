@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 import re
 from typing import Any, Dict, List
 from classes.BaseClasses.DatabaseManagementSystem import DatabaseManagementSystem
@@ -27,6 +28,21 @@ class BrutePasswordAttributeFindStrategy(PasswordAttributeFindStrategy):
                 "credential"
             ]
 
+            path = Path("./resources/candidate_passwords.json")
+            if not path.exists():
+                return []
+            data = None
+            with open(path, "r") as f:
+                data = json.load(f)
+
+            if not data:
+                raise Exception("Could not load ./resources/candidate_passwords.json")
+            
+            CANDIDATE_PASSWORD_FIELDS = data["candidates"]
+
+            if not CANDIDATE_PASSWORD_FIELDS:
+                raise Exception("CANDIDATE_PASSWORD_FIELDS is empty")
+            
             tables_attributes = await dbms.get_tables_attributes()
             tablesWithPassword = []
 
