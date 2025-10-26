@@ -1,9 +1,19 @@
+import pprint
 import unittest
 import asyncio
 
+import config
+
 from classes.Factory.UserAuditCheckerFactory import UserAuditCheckerFactory
 from classes.ConcreteDBMSs.PostgresSQLDatabaseManagementSystem import PostgresSQLDatabaseManagementSystem
-from schemas.requests import ConnectionIn
+from schemas.requests import CheckResult, ConnectionIn
+
+# Scans
+from scans.DatabaseVersionScan import DatabaseVersionScan
+from scans.BrutePasswordFieldScan import BrutePasswordFieldScan
+from scans.PiiDataScan import PiiDataScan
+from scans.ConfigFilesScan import ConfigFilesScan
+
 class TestPostgresSQLDatabaseManagementSystem(unittest.TestCase):
 
     @classmethod
@@ -30,8 +40,162 @@ class TestPostgresSQLDatabaseManagementSystem(unittest.TestCase):
 
         asyncio.run(run_test())
 
+    def test_postgres_database_version_scan(self):
+        async def run_test():
+            print("===========================================")
+            print("|| test_postgres_database_version_scan ||")
+            print("===========================================")
+            # Connect
+            await self.dbms.connect_with_password(**self.conn_info.__dict__)
+            self.assertIsNotNone(self.dbms.connection)
+
+            args = {}
+        
+            result = await DatabaseVersionScan().run(dbms=self.dbms, context={}, args=args)
+            
+            print_check_result(result)
+
+            # Close
+            await self.dbms.close_connection()
+            self.assertIsNone(self.dbms.connection)
+
+        asyncio.run(run_test())
+
+    def test_postgres_pii_data_scan(self):
+        async def run_test():
+            print("===========================================")
+            print("|| test_postgres_pii_data_scan ||")
+            print("===========================================")
+            # Connect
+            await self.dbms.connect_with_password(**self.conn_info.__dict__)
+            self.assertIsNotNone(self.dbms.connection)
+
+            args = {}
+        
+            result = await PiiDataScan().run(dbms=self.dbms, context={}, args=args)
+            print_check_result(result)
+
+            # Close
+            await self.dbms.close_connection()
+            self.assertIsNone(self.dbms.connection)
+
+        asyncio.run(run_test())
+
+    def test_postgres_brute_password_field_scan(self):
+        async def run_test():
+            print("===========================================")
+            print("|| test_postgres_brute_password_field_scan ||")
+            print("===========================================")
+            # Connect
+            await self.dbms.connect_with_password(**self.conn_info.__dict__)
+            self.assertIsNotNone(self.dbms.connection)
+
+            args = {
+                "mode": "traditional",
+                "passwordFieldFinder" : "brute",
+                "passwordChecker" : "brute"
+            }
+        
+            result = await BrutePasswordFieldScan().run(dbms=self.dbms, context={}, args=args)
+            print_check_result(result)
+
+            # Close
+            await self.dbms.close_connection()
+            self.assertIsNone(self.dbms.connection)
+
+        asyncio.run(run_test())
+
+    def test_postgres_agent_password_field_scan(self):
+        async def run_test():
+            print("===========================================")
+            print("|| test_postgres_agent_password_field_scan ||")
+            print("===========================================")
+            # Connect
+            await self.dbms.connect_with_password(**self.conn_info.__dict__)
+            self.assertIsNotNone(self.dbms.connection)
+
+            args = {
+                "mode": "agent",
+                "passwordFieldFinder" : "brute",
+                "passwordChecker" : "brute"
+            }
+        
+            result = await BrutePasswordFieldScan().run(dbms=self.dbms, context={}, args=args)
+            print_check_result(result)
+
+            # Close
+            await self.dbms.close_connection()
+            self.assertIsNone(self.dbms.connection)
+
+        asyncio.run(run_test())
+
+    def test_postgres_config_file_scan(self):
+        async def run_test():
+            print("===========================================")
+            print("|| test_postgres_config_file_scan ||")
+            print("===========================================")
+            # Connect
+            await self.dbms.connect_with_password(**self.conn_info.__dict__)
+            self.assertIsNotNone(self.dbms.connection)
+
+            args = {
+                "mode" : "traditional",
+                "config_paths": [
+                    "/Users/suriya/S5/CS3480_Principles of Secure Application Development/local Examples/postgresql.conf"
+                ],
+                "remote" : {
+                    "host" : config.TEST_SSH_HOST,
+                    "username" : config.TEST_SSH_USER,
+                    "password" : config.TEST_SSH_PASSWORD,
+                    "is_sudo_required": False
+                }
+            }
+        
+            result = await ConfigFilesScan().run(dbms=self.dbms, context={}, args=args)
+            print_check_result(result)
+
+            # Close
+            await self.dbms.close_connection()
+            self.assertIsNone(self.dbms.connection)
+
+        asyncio.run(run_test())
+
+    def test_postgres_config_file_agent_scan(self):
+        async def run_test():
+            print("===========================================")
+            print("|| test_postgres_config_file_agent_scan ||")
+            print("===========================================")
+            # Connect
+            await self.dbms.connect_with_password(**self.conn_info.__dict__)
+            self.assertIsNotNone(self.dbms.connection)
+
+            args = {
+                "mode" : "agent",
+                "config_paths": [
+                    "/Users/suriya/S5/CS3480_Principles of Secure Application Development/local Examples/postgresql.conf"
+                ],
+                "remote" : {
+                    "host" : config.TEST_SSH_HOST,
+                    "username" : config.TEST_SSH_USER,
+                    "password" : config.TEST_SSH_PASSWORD,
+                    "is_sudo_required": False
+                }
+            }
+        
+            result = await ConfigFilesScan().run(dbms=self.dbms, context={}, args=args)
+            print_check_result(result)
+
+            # Close
+            await self.dbms.close_connection()
+            self.assertIsNone(self.dbms.connection)
+
+        asyncio.run(run_test())
+
     def test_postgres_user_audit(self):
         async def run_test():
+            print("===========================================")
+            print("|| test_postgres_user_audit ||")
+            print("===========================================")
             # Connect
             await self.dbms.connect_with_password(**self.conn_info.__dict__)
             self.assertIsNotNone(self.dbms.connection)
@@ -126,6 +290,31 @@ class TestPostgresSQLDatabaseManagementSystem(unittest.TestCase):
             self.assertIsNone(self.dbms.connection)
 
         asyncio.run(run_test())
+
+def print_check_result(result: CheckResult):
+    print("🧩 Security Check Result")
+    print("-" * 60)
+
+    # Top-level keys
+    print(f"Check ID      : {result.check_id}")
+    print(f"Status        : {result.status}")
+    print(f"Severity      : {getattr(result, 'severity', 'N/A')}")
+    print(f"Message       : {result.message}")
+
+    # Print evidence summary
+    print("\n🔍 Evidence Summary:")
+    if hasattr(result, "evidence") and result.evidence:
+        pprint.pprint(result.evidence)
+    else:
+        print("  No evidence available.")
+
+    # Print article references if available
+    if getattr(result, "article_refs", None):
+        print("\n📜 References:")
+        for ref in result.article_refs:
+            print(f"  - {ref}")
+
+    print("-" * 60)
 
 
 if __name__ == "__main__":
