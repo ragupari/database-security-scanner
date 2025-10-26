@@ -34,6 +34,19 @@ class TestPostgresSQLDatabaseManagementSystem(unittest.TestCase):
             await self.dbms.connect_with_password(**self.conn_info.__dict__)
             self.assertIsNotNone(self.dbms.connection)
 
+            table_attributes = await self.dbms.get_tables_attributes()
+            print(table_attributes)
+
+            tables = await self.dbms.get_tables()
+            for table in tables:
+                print(await self.dbms.get_table_attributes(tablename=table))
+                print(await self.dbms.select_table(tableName=table))
+
+            try:
+                print(await self.dbms.select_table(tableName="not_existance_table_in_the_universe"))
+            except ValueError as e:
+                print(e)
+                
             # Close
             await self.dbms.close_connection()
             self.assertIsNone(self.dbms.connection)
