@@ -36,7 +36,7 @@ app = FastAPI(
 )
 
 origins = [
-    "http://localhost:8080",  # React app origin
+    "http://localhost:3000",  # React app origin
 ]
 
 app.add_middleware(
@@ -56,9 +56,20 @@ def read_root():
 app.include_router(compliance_router)
 app.include_router(offensive_router)
 app.include_router(test_router)
-app.include_router(ws_router)
-
+# app.include_router(ws_router)
+from fastapi import WebSocket, WebSocketDisconnect
+@app.websocket("/test")
+async def websocket_test(websocket: WebSocket):
+    await websocket.accept()
+    try:
+        while True:
+            data = await websocket.receive_text()
+            # Just echo back the received message
+            await websocket.send_text(f"Message received: {data}")
+    except WebSocketDisconnect:
+        print("Client disconnected from websocket test")
 # To load all tests and details to client
+
 @app.get('/get-tests')
 def get_json_data():
     # Read the JSON file
@@ -152,3 +163,4 @@ async def db_connection_status(
         # Log or handle the exception as needed
         print(e)
         return {"status": "disconnected", "error": str(e)}
+

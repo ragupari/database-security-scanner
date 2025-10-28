@@ -186,9 +186,15 @@ class PiiDataScan(BaseScan):
     check_id = "D1_PII_DATA"
 
     async def run(self, dbms: DatabaseManagementSystem, context: Dict[str, Any], args: Optional[Dict[str, Any]]) -> CheckResult:
-        engine = context.get("engine") or "postgres"
-        dbname = (context.get("database") or "").strip()
-        sample_size = int(context.get("sample_size") or SAMPLE_SIZE)
+        
+        engine = dbms.get_engine() 
+        print(engine)
+
+        dbname = dbms.get_dbname() 
+
+        print(dbname)
+
+        sample_size = SAMPLE_SIZE
         try:
             tables = await dbms.get_tables()
         except Exception as e:

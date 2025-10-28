@@ -14,7 +14,6 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
         except Exception as e:
             print(e)
 
-
     def connect_with_keys(self):
         raise NotImplementedError
     
@@ -167,3 +166,11 @@ class PostgresSQLDatabaseManagementSystem(DatabaseManagementSystem):
         users = [row["grantee"] for row in rows]
 
         return {"users": users, "usersAccess": usersAccess}
+    
+    def get_engine(self):
+        return "postgres"
+    
+    def get_dbname(self):
+        if not self.connection:
+            raise RuntimeError("Not connected to database")
+        return self.connection.db.decode()  # pymysql stores db as bytes

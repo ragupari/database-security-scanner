@@ -2,9 +2,14 @@ from typing import Optional
 
 class DatabaseManagementSystem():
     def __init__(self):
+        self.engine : str | None = None
+        self.dbname : str | None = None
+        
         # self.databases : list[str] | None = None for multiple database scan
         self.tables : list[str] | None = None
         self.tables_attribute : dict | None = None
+
+        
 
         # Connection-related instance variable
         self.connection = None
@@ -13,6 +18,9 @@ class DatabaseManagementSystem():
         raise NotImplementedError
 
     async def connect_with_keys(self):
+        raise NotImplementedError
+    
+    def get_dbname(self):
         raise NotImplementedError
     
     async def close_connection(self):
@@ -25,6 +33,9 @@ class DatabaseManagementSystem():
         raise NotImplementedError    
     
     async def get_tables(self):
+        raise NotImplementedError
+    
+    def get_engine(self):
         raise NotImplementedError
 
     async def get_table_attributes(self, tablename):

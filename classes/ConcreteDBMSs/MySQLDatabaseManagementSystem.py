@@ -205,7 +205,7 @@ class MySQLDatabaseManagementSystem(DatabaseManagementSystem):
         except Exception as e:
             print(f"❌ Error fetching MySQL version: {e}")
             raise
-
+    
     async def get_user_permissions(self) -> dict:
         """Return MySQL users and their access"""
 
@@ -235,3 +235,11 @@ class MySQLDatabaseManagementSystem(DatabaseManagementSystem):
                     })
 
         return {"users": users, "usersAccess": usersAccess}
+    
+    def get_engine(self):
+        return "MySQL"
+    
+    def get_dbname(self):
+        if not self.connection:
+            raise RuntimeError("Not connected to database")
+        return self.connection.db.decode()  # pymysql stores db as bytes
