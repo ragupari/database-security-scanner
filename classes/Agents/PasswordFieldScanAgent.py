@@ -7,7 +7,7 @@ from classes.BaseClasses.BaseAgentScan import BaseAgentScan
 from schemas.requests import CheckResult
 
 #langchain
-from langchain.tools import BaseTool
+from langchain_community.tools import BaseTool
 
 class PasswordFieldScanAgent(BaseAgentScan):
     """Agent for configuration file scanning with explicit tools"""
@@ -131,7 +131,7 @@ class PasswordFieldScanAgent(BaseAgentScan):
                 status=status,
                 message="Agent based password field security audit completed successfully.",
                 # evidence={"raw_output": output_text, "parsed": parsed_json} if parsed_json else {"raw_output": output_text},
-                evidence=parsed_json,
+                evidence={"agent_result" : parsed_json},
                 article_refs=["GDPR Art. 32", "PCI DSS 3.4", "NIST SP 800-63B"],
                 severity=severity
             )

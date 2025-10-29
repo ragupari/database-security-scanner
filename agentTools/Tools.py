@@ -1,4 +1,4 @@
-from langchain.tools import BaseTool
+from langchain_community.tools import BaseTool
 from pydantic import BaseModel, Field
 from typing import Optional, Type, Dict, Any, ClassVar, Type
 

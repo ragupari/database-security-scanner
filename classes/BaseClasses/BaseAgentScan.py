@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 # Langchain imports
 from langchain.agents import create_agent
 from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain.tools import BaseTool
+from langchain_community.tools import BaseTool
 
 import config
 from schemas.requests import CheckResult
