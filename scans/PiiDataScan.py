@@ -240,7 +240,7 @@ class PiiDataScan(BaseScan):
                 fixed = _fixed_length_hint(vals[:100])
                 ent_joined = '\n'.join(vals[:50])
                 entropy = _entropy_per_char(ent_joined) if ent_joined else 0.0
-                pii_entities = detect_pii(",".join(vals))
+                pii_entities = detect_pii(vals[0]) if len(vals) > 0 else None
                 for entity in pii_entities:
                     entity["value"] = mask_value(entity["value"])
 
