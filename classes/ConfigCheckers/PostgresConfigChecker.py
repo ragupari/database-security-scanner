@@ -10,11 +10,33 @@ class PostgresConfigChecker(DatabaseConfigChecker):
         self.dbms = dbms
         # Rules for postgresql.conf
         self.rules_postgresql_conf = {
+            "listen_addresses": [("\'*\'", "Database configured to listen on all network interfaces - exposes service to potential remote attacks")],
             "password_encryption": [("md5", "weak_password_encryption"), ("md4", "very_weak_password_encryption")],
             "ssl": [("off", "ssl_disabled")],
             "ssl_prefer_server_ciphers": [
                 ("off", "weak_ssl_cipher_preference"),   # server should enforce stronger ciphers
             ],
+            "log_connections": [("off", "connection_logging_disabled")],
+            "log_disconnections": [("off", "disconnection_logging_disabled")],
+            "log_duration": [("off", "query_duration_logging_disabled")],
+            "log_statement": [("none", "query_statement_logging_disabled")],
+            "log_lock_waits": [("off", "lock_wait_logging_disabled")],
+            "log_checkpoints": [("off", "checkpoint_logging_disabled")],
+            "log_hostname": [("off", "hostname_logging_disabled")],
+            "log_line_prefix": [("''", "minimal_log_prefix"), ("", "minimal_log_prefix")],
+            "authentication_timeout": [("0", "no_auth_timeout"), ("600", "long_auth_timeout")],
+            "max_connections": [("5000", "very_high_max_connections"), ("10000", "excessive_max_connections")],
+            "shared_buffers": [("128mb", "low_shared_buffers"), ("64mb", "very_low_shared_buffers")],
+            "work_mem": [("1mb", "low_work_mem"), ("512kb", "very_low_work_mem")],
+            "maintenance_work_mem": [("16mb", "low_maintenance_work_mem"), ("8mb", "very_low_maintenance_work_mem")],
+            "wal_level": [("minimal", "minimal_wal_level")],
+            "fsync": [("off", "fsync_disabled")],
+            "full_page_writes": [("off", "full_page_writes_disabled")],
+            "track_activities": [("off", "activity_tracking_disabled")],
+            "track_counts": [("off", "count_tracking_disabled")],
+            "autovacuum": [("off", "autovacuum_disabled")],
+            "archive_mode": [("off", "archiving_disabled")],
+            "shared_preload_libraries": [("''", "no_security_extensions"), ("", "no_security_extensions")],
         }
 
         # Rules for pg_hba.conf
@@ -26,7 +48,6 @@ class PostgresConfigChecker(DatabaseConfigChecker):
         findings: dict[str, str] = {}
         try:
             config_files = self.dbms.get_config_files(host, username, password,provided_paths=provided_paths, is_sudo_required=is_sudo_required)
-
             for path, config in config_files.items():
                 if path.endswith("postgresql.conf"):
                     self._check_postgresql_conf(config, findings)
